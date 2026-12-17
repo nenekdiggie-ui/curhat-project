@@ -1,0 +1,3347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Ruang Teduh AI — Tempat Curhat, Konsultasi & Belajar Dua Arah</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #f8f5f0;
+      --surface: #ffffff;
+      --surface-soft: #f2ede5;
+      --surface-warm: #fbf7f1;
+      --border: #e5ddd2;
+      --text: #1f2421;
+      --text-muted: #5d645f;
+      --primary: #2d6a62;
+      --primary-hover: #23544d;
+      --primary-soft: #e6f2ef;
+      --accent: #c46d45;
+      --accent-soft: #faece4;
+      --purple: #6b5b95;
+      --purple-soft: #f0ecf8;
+      --danger: #c43d3d;
+      --danger-soft: #fdecec;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(31, 36, 33, 0.06);
+      --shadow-lg: 0 14px 34px rgba(31, 36, 33, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .topbar {
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), #3f8f83);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(45, 106, 98, 0.25);
+    }
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-text p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-soft); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-accent:hover:not(:disabled) { background: #ad5c37; }
+    .btn-purple {
+      background: var(--purple-soft);
+      border-color: #d6ccf0;
+      color: var(--purple);
+    }
+    .btn-purple:hover:not(:disabled) { background: #e6dff5; }
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: #f5c2c2;
+      color: var(--danger);
+    }
+    .btn-icon { width: 36px; height: 36px; padding: 0; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
+
+    .lang-pill {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+    }
+    .lang-pill button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .lang-pill button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .api-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--danger);
+      display: inline-block;
+    }
+    .api-dot.ready { background: #22c55e; }
+
+    /* Layout */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 290px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      min-height: 0;
+      transition: transform 0.2s ease;
+    }
+    .sidebar-header {
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sidebar-header h2 {
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-empty {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 24px 12px;
+      background: var(--surface-soft);
+      border-radius: 10px;
+    }
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      cursor: pointer;
+      background: var(--surface);
+      position: relative;
+      transition: all 0.15s ease;
+    }
+    .history-item:hover { background: var(--surface-warm); }
+    .history-item.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .history-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      padding-right: 22px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .history-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .history-del {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 2px 5px;
+      border-radius: 6px;
+    }
+    .history-del:hover { background: var(--danger-soft); color: var(--danger); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+    }
+    .badge-curhat { background: var(--accent-soft); color: #9c4a26; }
+    .badge-belajar { background: var(--primary-soft); color: var(--primary); }
+    .badge-brainstorm { background: var(--purple-soft); color: var(--purple); }
+    .badge-voice { background: #eef6ff; color: #1d4ed8; }
+    .badge-summary { background: #ecfdf5; color: #047857; }
+
+    .sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+    .banner {
+      padding: 10px 14px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .banner-warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-bottom: 1px solid #fcd34d;
+    }
+    .banner-error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-bottom: 1px solid #f5c2c2;
+    }
+    .hidden { display: none !important; }
+
+    /* Setup View */
+    .setup-view {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px 36px;
+    }
+    .setup-card {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .setup-hero {
+      margin-bottom: 18px;
+    }
+    .setup-hero h2 {
+      font-size: 20px;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .setup-hero p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* Mode Selector Cards */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .mode-card {
+      border: 1.5px solid var(--border);
+      background: var(--surface-warm);
+      border-radius: 13px;
+      padding: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .mode-card:hover { border-color: #c5bdb0; }
+    .mode-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(45, 106, 98, 0.14);
+    }
+    .mode-card .mode-icon { font-size: 20px; margin-bottom: 4px; display: block; }
+    .mode-card .mode-name { font-size: 13.5px; font-weight: 700; display: block; }
+    .mode-card .mode-desc { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; display: block; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(45, 106, 98, 0.12);
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .hint a { color: var(--primary); font-weight: 600; }
+
+    /* Dropzone for PDF / Notes */
+    .upload-box {
+      border: 1.5px dashed #bfb5a7;
+      background: var(--surface-warm);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+    .upload-box.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .upload-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .upload-info {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .upload-info strong { color: var(--text); }
+    .file-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .file-chip button {
+      border: none;
+      background: transparent;
+      color: var(--danger);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    /* Chat View */
+    .chat-view {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .chat-view.active { display: flex; }
+
+    .chat-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .chat-header-info {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .chat-header-info h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+    .chat-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .msg {
+      max-width: 82%;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .msg.user { align-self: flex-end; align-items: flex-end; }
+    .msg.model { align-self: flex-start; align-items: flex-start; }
+    .msg-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+    .msg-bubble {
+      padding: 12px 15px;
+      border-radius: 15px;
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      box-shadow: var(--shadow);
+    }
+    .msg.user .msg-bubble {
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.model .msg-bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+    .msg.summary .msg-bubble {
+      background: #f0f9f6;
+      border: 1.5px solid #99d5c9;
+    }
+    .msg-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 0 4px;
+    }
+    .msg-mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .msg-mini-btn:hover { background: var(--surface-soft); color: var(--text); }
+    .msg-mini-btn.wb {
+      border-color: #d6ccf0;
+      background: var(--purple-soft);
+      color: var(--purple);
+    }
+
+    /* Composer */
+    .composer-wrap {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px 12px;
+      flex-shrink: 0;
+    }
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #9ca3af;
+      flex-shrink: 0;
+    }
+    .pulse-dot.listening {
+      background: var(--danger);
+      box-shadow: 0 0 0 5px rgba(196, 61, 61, 0.2);
+      animation: pulse 1.2s infinite;
+    }
+    .pulse-dot.thinking {
+      background: var(--accent);
+      animation: pulse 1s infinite;
+    }
+    .pulse-dot.speaking {
+      background: var(--primary);
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.6; }
+    }
+
+    .composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .mic-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 19px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(45, 106, 98, 0.28);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .mic-btn:hover { transform: scale(1.04); }
+    .mic-btn.listening { background: var(--danger); }
+    .attach-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-warm);
+      color: var(--text);
+      font-size: 17px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .attach-btn:hover { background: var(--surface-soft); }
+
+    .composer textarea {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: none;
+      min-height: 44px;
+      max-height: 130px;
+      outline: none;
+      background: var(--surface-warm);
+    }
+    .composer textarea:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 24, 22, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      background: var(--surface);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h3 { font-size: 15.5px; }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .section-divider {
+      margin: 16px 0 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+    }
+    .input-with-btn {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .input-with-btn select { flex: 1; }
+    .status-note {
+      display: none;
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .status-note.show { display: block; background: var(--surface-soft); color: var(--text); }
+    .status-note.ok { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .status-note.err { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface-warm);
+      margin-bottom: 10px;
+    }
+    .toggle-row strong { display: block; font-size: 13px; }
+    .toggle-row span { display: block; font-size: 11.5px; color: var(--text-muted); }
+    .toggle-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); flex-shrink: 0; }
+
+    /* Whiteboard Overlay */
+    .wb-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 24, 22, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 70;
+    }
+    .wb-overlay.open { display: flex; }
+    .wb-modal {
+      width: 100%;
+      max-width: 920px;
+      height: min(92vh, 760px);
+      background: var(--surface);
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .wb-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-warm);
+    }
+    .wb-header h3 { font-size: 15px; }
+    .wb-header p { font-size: 12px; color: var(--text-muted); }
+    .wb-controls {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .wb-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .wb-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .wb-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .wb-prompt-row {
+      display: flex;
+      gap: 8px;
+    }
+    .wb-prompt-row input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 13px;
+      outline: none;
+    }
+    .wb-canvas-wrap {
+      flex: 1;
+      position: relative;
+      background: #fffdf8;
+      background-image: radial-gradient(#e6dfd3 1px, transparent 1px);
+      background-size: 18px 18px;
+      min-height: 240px;
+      overflow: hidden;
+    }
+    .wb-progress-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(45, 106, 98, 0.12);
+      z-index: 3;
+    }
+    .wb-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.08s linear;
+    }
+    #wbCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+    .wb-toolbar {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      z-index: 4;
+    }
+    .wb-tool-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.94);
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .wb-tool-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .wb-caption-bar {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-warm);
+      font-size: 13px;
+      color: var(--text);
+      min-height: 46px;
+    }
+
+    /* Mobile Responsive */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 30;
+    }
+    .mobile-only { display: none; }
+
+    @media (max-width: 840px) {
+      .mobile-only { display: inline-flex; }
+      .brand-text p { display: none; }
+      .sidebar {
+        position: fixed;
+        top: 60px;
+        bottom: 0;
+        left: 0;
+        z-index: 40;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay.open { display: block; }
+      .mode-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .msg { max-width: 92%; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="brand">
+      <button class="btn btn-icon mobile-only" id="btnToggleSidebar" title="Riwayat">☰</button>
+      <div class="brand-logo">🌿</div>
+      <div class="brand-text">
+        <h1>Ruang Teduh AI</h1>
+        <p>Tempat Curhat, Konsultasi &amp; Belajar Dua Arah</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="lang-pill" title="Bahasa Percakapan">
+        <button id="langId" class="active">ID</button>
+        <button id="langEn">EN</button>
+      </div>
+      <button class="btn" id="btnNewSession" title="Sesi Baru">+ Baru</button>
+      <button class="btn" id="btnOpenSettings" title="Pengaturan API & Suara">
+        <span class="api-dot" id="apiStatusDot"></span> ⚙
+      </button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar Riwayat -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h2>Riwayat Obrolan</h2>
+        <span class="badge" id="historyCount">0</span>
+      </div>
+      <div class="history-list" id="historyList"></div>
+      <div class="sidebar-footer">
+        <button class="btn btn-sm" id="btnExportJson">⬇ Export JSON</button>
+        <button class="btn btn-sm" id="btnImportJson">⬆ Import JSON</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+        <button class="btn btn-sm btn-danger" id="btnClearAll" style="grid-column: span 2;">🗑 Hapus Semua Riwayat</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main">
+      <div class="banner banner-warn hidden" id="protocolBanner">
+        <span>⚠ Kamu membuka file langsung (<code>file://</code>). Mikrofon suara hanya aktif di <b>HTTPS</b> (GitHub Pages) atau <b>localhost</b>.</span>
+      </div>
+      <div class="banner banner-error hidden" id="errorBanner">
+        <span id="errorBannerText"></span>
+        <button class="btn btn-sm" onclick="hideError()">Tutup</button>
+      </div>
+
+      <!-- Setup View -->
+      <section class="setup-view" id="setupView">
+        <div class="setup-card">
+          <div class="setup-hero">
+            <h2>Mau curhat atau belajar bareng hari ini?</h2>
+            <p>Tulis apa yang lagi ada di pikiranmu, atau unggah PDF/catatan materi. Aku akan mendengarkan dengan suara natural yang hangat dan membantumu mengurai pelan-pelan.</p>
+          </div>
+
+          <div class="mode-grid" id="modeGrid">
+            <button type="button" class="mode-card active" data-mode="Curhat">
+              <span class="mode-icon">💬</span>
+              <span class="mode-name">Ruang Curhat</span>
+              <span class="mode-desc">Cerita bebas, keluh kesah, bingung ambil keputusan, atau butuh didengar.</span>
+            </button>
+            <button type="button" class="mode-card" data-mode="Belajar">
+              <span class="mode-icon">📚</span>
+              <span class="mode-name">Teman Belajar</span>
+              <span class="mode-desc">Bedah PDF kuliah, rangkuman, atau topik rumit sampai benar-benar paham.</span>
+            </button>
+            <button type="button" class="mode-card" data-mode="Brainstorming">
+              <span class="mode-icon">🧭</span>
+              <span class="mode-name">Cari Solusi</span>
+              <span class="mode-desc">Urai pikiran yang kusut jadi langkah nyata yang realistis &amp; tenang.</span>
+            </button>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="topicInput">Topik / Judul Obrolan</label>
+              <input type="text" id="topicInput" placeholder="Contoh: Bingung atur waktu kuliah & kerja / Belajar Biostatistik" />
+            </div>
+            <div class="form-group">
+              <label for="companionStyle">Gaya Pendengar &amp; Nada Suara</label>
+              <select id="companionStyle">
+                <option value="empatik">Pendengar Hangat &amp; Empatik (Lembut, Menenangkan, Validatif)</option>
+                <option value="bestie">Bestie Santai / Tongkrongan (Akrab, Ekspresif, Tidak Kaku)</option>
+                <option value="mentor">Mentor / Kakak Tingkat Bijak (Tenang, Terstruktur, Solutif)</option>
+                <option value="coach">Teman Belajar Interaktif (Analogi Mudah &amp; Santai)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Upload PDF / Catatan Materi (Opsional — Diproses Langsung di Browser)</label>
+            <div class="upload-box" id="setupUploadBox">
+              <div class="upload-row">
+                <div class="upload-info">
+                  <strong>📎 Lampirkan file PDF, TXT, atau Markdown</strong><br />
+                  Bisa unggah modul kuliah, jurnal, atau catatan curhat yang sudah kamu tulis.
+                </div>
+                <button type="button" class="btn btn-sm" id="btnPickSetupFiles">+ Pilih File PDF/TXT</button>
+                <input type="file" id="setupFileInput" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown" multiple class="hidden" />
+              </div>
+              <div class="file-chips" id="setupFileChips"></div>
+              <div id="setupFileStatus" class="status-note"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="notesInput">Catatan Awal / Isi Curhatan / Pertanyaanmu (Opsional)</label>
+            <textarea id="notesInput" rows="4" placeholder="Tulis bebas di sini... Misalnya: 'Aku lagi capek banget sama jadwal minggu ini, bingung harus mulai dari mana' atau 'Aku belum paham bagian halaman 3 di PDF ini, tolong jelasin pakai analogi sederhana.'"></textarea>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-top:6px;">
+            <button type="button" class="btn" id="btnCheckApiFromSetup">⚙ Atur API Key &amp; Suara</button>
+            <button type="button" class="btn btn-primary" id="btnStartSession" style="padding:11px 22px; font-size:14px;">🌿 Mulai Ngobrol</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chat View -->
+      <section class="chat-view" id="chatView">
+        <div class="chat-header">
+          <div class="chat-header-info">
+            <span class="badge badge-curhat" id="activeModeBadge">Curhat</span>
+            <h3 id="activeTopicTitle">Judul Sesi</h3>
+            <span class="badge" id="activeLangBadge">ID</span>
+            <span class="badge badge-voice" id="activeVoiceBadge">AI Voice</span>
+          </div>
+          <div class="chat-header-actions">
+            <button class="btn btn-sm btn-purple" id="btnOpenWhiteboard">🎨 Papan Tulis</button>
+            <button class="btn btn-sm" id="btnStopSpeak">🔇 Stop Suara</button>
+            <button class="btn btn-sm btn-accent" id="btnSummarize">📝 Rangkum &amp; Solusi</button>
+          </div>
+        </div>
+
+        <div class="messages" id="messagesContainer"></div>
+
+        <div class="composer-wrap">
+          <div class="status-bar">
+            <div class="status-left">
+              <span class="pulse-dot" id="statusDot"></span>
+              <span id="statusText">Siap mendengarkan. Tekan mikrofon untuk bicara atau ketik ceritamu.</span>
+            </div>
+            <span id="turnCounter">0 pesan</span>
+          </div>
+          <div class="composer">
+            <button class="mic-btn" id="btnMic" title="Tekan untuk bicara">🎙</button>
+            <button class="attach-btn" id="btnAttachMidChat" title="Upload PDF / Catatan tambahan">📎</button>
+            <input type="file" id="midChatFileInput" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown" multiple class="hidden" />
+            <textarea id="userInput" rows="1" placeholder="Cerita apa saja di sini, atau tanyakan isi PDF/catatanmu..."></textarea>
+            <button class="btn btn-primary" id="btnSend" style="height:44px;">Kirim</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-header">
+        <h3 id="settingsTitle">Pengaturan API Key &amp; Suara Natural</h3>
+        <button class="btn btn-icon" id="btnCloseSettings">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="chatProviderSelect">⚡ Mode Mesin Chat &amp; Papan Tulis (Anti-Limit)</label>
+          <select id="chatProviderSelect">
+            <option value="auto">Hybrid Otomatis (Chat/PDF/Whiteboard pakai Groq Gratis + Suara Gemini TTS)</option>
+            <option value="groq">Groq Saja untuk Chat &amp; Whiteboard (30 RPM / 1.000 RPD Gratis)</option>
+            <option value="gemini">Full Gemini untuk Semua (Chat + Whiteboard + Suara)</option>
+          </select>
+          <span class="hint">
+            <b>Rekomendasi Hybrid:</b> Chat, bedah PDF, &amp; Papan Tulis diproses oleh <b>Groq</b> (gratis, cepat, limit 30/menit), sehingga kuota <b>Gemini</b> kamu fokus penuh untuk suara natural AI Studio.
+          </span>
+        </div>
+
+        <div class="form-group" id="groqSectionBox">
+          <label for="groqApiKeysInput">Groq API Key (Gratis — <code>console.groq.com</code>, BUKAN Grok X)</label>
+          <textarea id="groqApiKeysInput" rows="2" placeholder="gsk_key_pertama&#10;gsk_key_kedua_opsional" style="font-family:monospace; font-size:12px;"></textarea>
+          <span class="hint">
+            Ambil gratis di <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> (1 key per baris).
+          </span>
+
+          <div style="margin-top:8px;">
+            <label for="groqModelSelect">Model Groq Utama (Dengan Auto-Fallback)</label>
+            <div class="input-with-btn">
+              <select id="groqModelSelect">
+                <option value="qwen/qwen3.8-27b">qwen/qwen3.8-27b (Rekomendasi — Bahasa Indonesia Hangat &amp; Rapi)</option>
+                <option value="openai/gpt-oss-120b">openai/gpt-oss-120b (120B — Analisis Mendalam &amp; Materi Kompleks)</option>
+                <option value="openai/gpt-oss-20b">openai/gpt-oss-20b (20B — Super Cepat &amp; Ringan)</option>
+                <option value="__custom__">Ketik Nama Model Groq Manual...</option>
+              </select>
+              <button class="btn" id="btnFetchGroqModels" type="button">🔄 Cek Groq</button>
+            </div>
+            <input type="text" id="customGroqModelInput" placeholder="Contoh: qwen/qwen3.8-27b" style="display:none; margin-top:6px;" />
+            <div id="groqModelCheckNote" class="status-note"></div>
+          </div>
+        </div>
+
+        <div class="section-divider">🔑 Gemini API Key (Untuk Suara Natural AI Studio &amp; Cadangan)</div>
+
+        <div class="form-group">
+          <label for="apiKeysInput">Gemini API Key — Bisa Isi 1 atau Banyak (1 Key per Baris)</label>
+          <textarea id="apiKeysInput" rows="3" placeholder="AQ.key_akun_pertama&#10;AQ.key_akun_kedua_opsional" style="font-family:monospace; font-size:12px;"></textarea>
+          <span class="hint">
+            <b>Anti-429:</b> Masukkan 2–3 key dari project/akun Google berbeda (pisahkan dengan Enter) agar suara AI Studio mulus tanpa jeda. Ambil di <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">aistudio.google.com/api-keys</a>.
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label for="modelSelect">Model Gemini Cadangan</label>
+          <div class="input-with-btn">
+            <select id="modelSelect">
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Hemat Kuota Tier Gratis)</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash (Respons &amp; Analisis Lebih Tajam)</option>
+              <option value="gemini-4-neon">gemini-4-neon (Generasi 4 Cepat)</option>
+              <option value="__custom__">Ketik Nama Model Manual...</option>
+            </select>
+            <button class="btn" id="btnFetchModels" type="button">🔄 Cek Model</button>
+          </div>
+          <input type="text" id="customModelInput" placeholder="Contoh: gemini-3.5-flash-lite" style="display:none; margin-top:6px;" />
+          <div id="modelCheckNote" class="status-note"></div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>Auto-Fallback Model &amp; Key saat Limit (429)</strong>
+            <span>Otomatis pindah ke key atau model cadangan jika kuota penuh.</span>
+          </div>
+          <input type="checkbox" id="autoFallbackToggle" checked />
+        </div>
+
+        <div class="section-divider">🎙 Pengaturan Suara Teman Ngobrol (Voice Over)</div>
+
+        <div class="form-group">
+          <label for="ttsEngineSelect">Mesin Suara Output</label>
+          <select id="ttsEngineSelect">
+            <option value="gemini">Gemini AI Studio Voice (100% Natural — Tidak Loncat ke Robot)</option>
+            <option value="browser">Suara Browser Bawaan (Hemat Kuota API)</option>
+          </select>
+        </div>
+
+        <div id="geminiVoiceBox">
+          <div class="form-group">
+            <label for="ttsModelSelect">Model Suara Gemini TTS</label>
+            <select id="ttsModelSelect">
+              <option value="gemini-3.8-flash-lite-tts">gemini-3.8-flash-lite-tts (Cepat &amp; Hemat Kuota)</option>
+              <option value="gemini-3.8-flash-tts">gemini-3.8-flash-tts (Intonasi Emosional Paling Natural)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="geminiVoiceSelect">Karakter Suara Pendengar</label>
+            <div class="input-with-btn">
+              <select id="geminiVoiceSelect">
+                <option value="Aoede">Aoede — Wanita (Hangat, Lembut, Enak Buat Curhat)</option>
+                <option value="Leda">Leda — Wanita (Akrab, Ramah, Seperti Bestie)</option>
+                <option value="Zephyr">Zephyr — Wanita (Cerah, Ringan, Asyik Buat Belajar)</option>
+                <option value="Puck">Puck — Pria (Santai, Ekspresif, Gaya Tongkrongan)</option>
+                <option value="Charon">Charon — Pria (Dewasa, Tenang, Seperti Kakak/Mentor)</option>
+                <option value="Fenrir">Fenrir — Pria (Dinamis, Hangat, Komunikatif)</option>
+                <option value="Kore">Kore — Wanita (Jelas, Terstruktur, Cocok Buat Belajar)</option>
+                <option value="Orus">Orus — Pria (Tegas, Jujur, Rasional)</option>
+              </select>
+              <button class="btn" id="btnTestVoice" type="button">🔊 Tes</button>
+            </div>
+            <div id="voiceTestNote" class="status-note"></div>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong>Izinkan Fallback ke Suara Browser saat Limit</strong>
+              <span>Biarkan MATI agar suara tetap 100% natural AI Studio dan tidak pernah berubah jadi robot Google.</span>
+            </div>
+            <input type="checkbox" id="allowBrowserFallbackToggle" />
+          </div>
+        </div>
+
+        <div id="browserVoiceBox" class="hidden">
+          <div class="form-group">
+            <label for="voiceSelect">Suara Browser (<span id="voiceLangLabel">id-ID</span>)</label>
+            <select id="voiceSelect"></select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="rateRange">Kecepatan Bicara: <span id="rateValue">1.00x</span></label>
+          <input type="range" id="rateRange" min="0.8" max="1.25" step="0.05" value="1.0" />
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>Bacakan Balasan Otomatis</strong>
+            <span>Langsung putar suara natural setiap kali AI membalas ceritamu.</span>
+          </div>
+          <input type="checkbox" id="autoSpeakToggle" checked />
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>Kirim Otomatis Setelah Selesai Bicara</strong>
+            <span>Rekaman mikrofon langsung dikirim begitu kamu selesai berbicara.</span>
+          </div>
+          <input type="checkbox" id="autoSendToggle" checked />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="btnClearKey" type="button">Hapus Semua Key</button>
+        <button class="btn btn-primary" id="btnSaveSettings" type="button">Simpan Pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Whiteboard Visual Coach Overlay -->
+  <div class="wb-overlay" id="wbOverlay">
+    <div class="wb-modal">
+      <div class="wb-header">
+        <div>
+          <h3>🎨 Papan Tulis Visual — Urai Pikiran &amp; Materi</h3>
+          <p id="wbContextLabel">Gambar peta pikiran, analogi, atau penjelasan santai sinkron dengan suara natural.</p>
+        </div>
+        <button class="btn btn-icon" id="btnCloseWb">✕</button>
+      </div>
+      <div class="wb-controls">
+        <div class="wb-chips" id="wbStyleChips">
+          <button type="button" class="wb-chip active" data-style="gosip">☕ Gaya Gosip Santai</button>
+          <button type="button" class="wb-chip" data-style="analogi">💡 Analogi Sehari-hari</button>
+          <button type="button" class="wb-chip" data-style="mindmap">🧭 Peta Masalah &amp; Solusi</button>
+          <button type="button" class="wb-chip" data-style="tongkrongan">🗣 Bahasa Tongkrongan</button>
+        </div>
+        <div class="wb-prompt-row">
+          <input type="text" id="wbCustomPrompt" placeholder="Tulis bagian yang bikin bingung (misal: 'jelasin bab 2 PDF ini pakai analogi masak' atau 'petakan isi kepalaku biar tenang')..." />
+          <button type="button" class="btn btn-primary" id="btnGenerateWb">✨ Gambar &amp; Jelaskan</button>
+        </div>
+      </div>
+      <div class="wb-canvas-wrap" id="wbCanvasWrap">
+        <div class="wb-progress-bar"><div class="wb-progress-fill" id="wbProgressFill"></div></div>
+        <canvas id="wbCanvas"></canvas>
+        <div class="wb-toolbar">
+          <button type="button" class="wb-tool-btn" id="wbPauseBtn">⏸ Jeda</button>
+          <button type="button" class="wb-tool-btn" id="wbReplayBtn">▶ Putar Ulang</button>
+          <button type="button" class="wb-tool-btn" id="wbDrawToggle">✏ Coret</button>
+          <button type="button" class="wb-tool-btn" id="wbClearDoodle">🧹 Bersihkan Coretan</button>
+          <button type="button" class="wb-tool-btn" id="wbSavePng">💾 Simpan PNG</button>
+        </div>
+      </div>
+      <div class="wb-caption-bar" id="wbCaptionBar">
+        <strong>Info:</strong> Pilih gaya bahasa di atas lalu tekan <b>✨ Gambar &amp; Jelaskan</b>. Gambar papan tulis akan bergerak pelan mengikuti suara natural!
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // CONSTANTS & STATE
+    // =========================================================
+    const STORAGE_KEYS = {
+      SETTINGS: 'ruang_teduh_settings_v1',
+      SESSIONS: 'ruang_teduh_sessions_v1'
+    };
+
+    const FALLBACK_CHAT_MODELS = [
+      'gemini-3.5-flash-lite',
+      'gemini-3.8-flash',
+      'gemini-4-neon'
+    ];
+
+    const FALLBACK_TTS_MODELS = [
+      'gemini-3.8-flash-lite-tts',
+      'gemini-3.8-flash-tts'
+    ];
+
+    const FALLBACK_GROQ_MODELS = [
+      'qwen/qwen3.8-27b',
+      'openai/gpt-oss-120b',
+      'openai/gpt-oss-20b'
+    ];
+
+    const DEFAULT_SETTINGS = {
+      chatProvider: 'auto',
+      groqApiKey: '',
+      groqModel: 'qwen/qwen3.8-27b',
+      apiKey: '',
+      model: 'gemini-3.5-flash-lite',
+      autoFallback: true,
+      allowBrowserFallback: false,
+      lang: 'id-ID',
+      ttsEngine: 'gemini',
+      ttsModel: 'gemini-3.8-flash-lite-tts',
+      geminiVoice: 'Aoede',
+      voiceId: '',
+      voiceEn: '',
+      rate: 1.0,
+      autoSpeak: true,
+      autoSend: true
+    };
+
+    let settings = loadSettings();
+    let sessions = loadSessions();
+    let activeSessionId = null;
+    let selectedMode = 'Curhat';
+    let pendingAttachments = []; // { name, type, pages, text }
+    let isBusy = false;
+    let isListening = false;
+    let recognition = null;
+    let availableVoices = [];
+    let currentAudio = null;
+    let activeKeyIndex = 0;
+    let activeGroqKeyIndex = 0;
+    const audioCache = new Map();
+
+    // Whiteboard state
+    let wbStyle = 'gosip';
+    let wbContextTarget = '';
+    let wbCurrentPlan = null;
+    let wbCurrentAudioUrl = null;
+    let wbRafId = null;
+    let wbLastProgress = 0;
+    let wbUserDrawMode = false;
+    let wbIsDrawing = false;
+    let wbUserStrokes = [];
+    let wbCurrentStroke = [];
+
+    // =========================================================
+    // DOM ELEMENTS
+    // =========================================================
+    const el = {
+      sidebar: document.getElementById('sidebar'),
+      sidebarOverlay: document.getElementById('sidebarOverlay'),
+      btnToggleSidebar: document.getElementById('btnToggleSidebar'),
+      langId: document.getElementById('langId'),
+      langEn: document.getElementById('langEn'),
+      btnNewSession: document.getElementById('btnNewSession'),
+      btnOpenSettings: document.getElementById('btnOpenSettings'),
+      btnCheckApiFromSetup: document.getElementById('btnCheckApiFromSetup'),
+      apiStatusDot: document.getElementById('apiStatusDot'),
+      historyCount: document.getElementById('historyCount'),
+      historyList: document.getElementById('historyList'),
+      btnClearAll: document.getElementById('btnClearAll'),
+      btnExportJson: document.getElementById('btnExportJson'),
+      btnImportJson: document.getElementById('btnImportJson'),
+      importFileInput: document.getElementById('importFileInput'),
+      protocolBanner: document.getElementById('protocolBanner'),
+      errorBanner: document.getElementById('errorBanner'),
+      errorBannerText: document.getElementById('errorBannerText'),
+      setupView: document.getElementById('setupView'),
+      chatView: document.getElementById('chatView'),
+      modeGrid: document.getElementById('modeGrid'),
+      topicInput: document.getElementById('topicInput'),
+      companionStyle: document.getElementById('companionStyle'),
+      setupUploadBox: document.getElementById('setupUploadBox'),
+      btnPickSetupFiles: document.getElementById('btnPickSetupFiles'),
+      setupFileInput: document.getElementById('setupFileInput'),
+      setupFileChips: document.getElementById('setupFileChips'),
+      setupFileStatus: document.getElementById('setupFileStatus'),
+      notesInput: document.getElementById('notesInput'),
+      btnStartSession: document.getElementById('btnStartSession'),
+      activeModeBadge: document.getElementById('activeModeBadge'),
+      activeTopicTitle: document.getElementById('activeTopicTitle'),
+      activeLangBadge: document.getElementById('activeLangBadge'),
+      activeVoiceBadge: document.getElementById('activeVoiceBadge'),
+      btnOpenWhiteboard: document.getElementById('btnOpenWhiteboard'),
+      btnStopSpeak: document.getElementById('btnStopSpeak'),
+      btnSummarize: document.getElementById('btnSummarize'),
+      messagesContainer: document.getElementById('messagesContainer'),
+      statusDot: document.getElementById('statusDot'),
+      statusText: document.getElementById('statusText'),
+      turnCounter: document.getElementById('turnCounter'),
+      btnMic: document.getElementById('btnMic'),
+      btnAttachMidChat: document.getElementById('btnAttachMidChat'),
+      midChatFileInput: document.getElementById('midChatFileInput'),
+      userInput: document.getElementById('userInput'),
+      btnSend: document.getElementById('btnSend'),
+      // Whiteboard DOM
+      wbOverlay: document.getElementById('wbOverlay'),
+      btnCloseWb: document.getElementById('btnCloseWb'),
+      wbContextLabel: document.getElementById('wbContextLabel'),
+      wbStyleChips: document.getElementById('wbStyleChips'),
+      wbCustomPrompt: document.getElementById('wbCustomPrompt'),
+      btnGenerateWb: document.getElementById('btnGenerateWb'),
+      wbCanvasWrap: document.getElementById('wbCanvasWrap'),
+      wbCanvas: document.getElementById('wbCanvas'),
+      wbProgressFill: document.getElementById('wbProgressFill'),
+      wbReplayBtn: document.getElementById('wbReplayBtn'),
+      wbPauseBtn: document.getElementById('wbPauseBtn'),
+      wbDrawToggle: document.getElementById('wbDrawToggle'),
+      wbClearDoodle: document.getElementById('wbClearDoodle'),
+      wbSavePng: document.getElementById('wbSavePng'),
+      wbCaptionBar: document.getElementById('wbCaptionBar'),
+      // Settings DOM
+      settingsModal: document.getElementById('settingsModal'),
+      btnCloseSettings: document.getElementById('btnCloseSettings'),
+      chatProviderSelect: document.getElementById('chatProviderSelect'),
+      groqSectionBox: document.getElementById('groqSectionBox'),
+      groqApiKeysInput: document.getElementById('groqApiKeysInput'),
+      groqModelSelect: document.getElementById('groqModelSelect'),
+      customGroqModelInput: document.getElementById('customGroqModelInput'),
+      btnFetchGroqModels: document.getElementById('btnFetchGroqModels'),
+      groqModelCheckNote: document.getElementById('groqModelCheckNote'),
+      apiKeysInput: document.getElementById('apiKeysInput'),
+      modelSelect: document.getElementById('modelSelect'),
+      customModelInput: document.getElementById('customModelInput'),
+      btnFetchModels: document.getElementById('btnFetchModels'),
+      modelCheckNote: document.getElementById('modelCheckNote'),
+      autoFallbackToggle: document.getElementById('autoFallbackToggle'),
+      ttsEngineSelect: document.getElementById('ttsEngineSelect'),
+      geminiVoiceBox: document.getElementById('geminiVoiceBox'),
+      browserVoiceBox: document.getElementById('browserVoiceBox'),
+      ttsModelSelect: document.getElementById('ttsModelSelect'),
+      geminiVoiceSelect: document.getElementById('geminiVoiceSelect'),
+      allowBrowserFallbackToggle: document.getElementById('allowBrowserFallbackToggle'),
+      btnTestVoice: document.getElementById('btnTestVoice'),
+      voiceTestNote: document.getElementById('voiceTestNote'),
+      voiceSelect: document.getElementById('voiceSelect'),
+      voiceLangLabel: document.getElementById('voiceLangLabel'),
+      rateRange: document.getElementById('rateRange'),
+      rateValue: document.getElementById('rateValue'),
+      autoSpeakToggle: document.getElementById('autoSpeakToggle'),
+      autoSendToggle: document.getElementById('autoSendToggle'),
+      btnClearKey: document.getElementById('btnClearKey'),
+      btnSaveSettings: document.getElementById('btnSaveSettings')
+    };
+
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+    // =========================================================
+    // STORAGE & KEY HELPERS
+    // =========================================================
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
+      } catch {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function saveSettings() {
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+      updateApiIndicator();
+      updateVoiceBadge();
+    }
+
+    function getApiKeys(rawOverride = null) {
+      const src = rawOverride !== null ? rawOverride : (settings.apiKey || '');
+      return src.split(/[\n,;]+/).map(k => k.trim()).filter(k => k.length > 10);
+    }
+
+    function getGroqApiKeys(rawOverride = null) {
+      const src = rawOverride !== null ? rawOverride : (settings.groqApiKey || '');
+      return src.split(/[\n,;]+/).map(k => k.trim()).filter(k => k.length > 10);
+    }
+
+    function isHybridGroqActive() {
+      return settings.chatProvider !== 'gemini' && getGroqApiKeys().length > 0;
+    }
+
+    function loadSessions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SESSIONS);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSessions() {
+      localStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
+      renderHistory();
+    }
+
+    function getActiveSession() {
+      return sessions.find(s => s.id === activeSessionId) || null;
+    }
+
+    // =========================================================
+    // PDF & TEXT FILE EXTRACTION (CLIENT-SIDE, RP 0)
+    // =========================================================
+    async function extractFileContent(file) {
+      const name = file.name || 'dokumen';
+      const lower = name.toLowerCase();
+
+      if (lower.endsWith('.pdf') || file.type === 'application/pdf') {
+        if (!window.pdfjsLib) {
+          throw new Error('Library pembaca PDF masih memuat. Pastikan internet aktif lalu coba lagi.');
+        }
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const maxPages = Math.min(pdf.numPages, 25);
+        let fullText = '';
+
+        for (let p = 1; p <= maxPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          const pageText = content.items.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim();
+          if (pageText) {
+            fullText += `\n[Halaman ${p}] ${pageText}`;
+          }
+        }
+        fullText = fullText.trim();
+        if (!fullText) {
+          throw new Error(`PDF "${name}" tampak berupa gambar hasil scan (tidak ada teks yang bisa dibaca).`);
+        }
+        // Cap to ~18,000 chars so free-tier TPM stays super smooth
+        const clipped = fullText.length > 18000 ? fullText.slice(0, 18000) + '\n...[terpotong agar hemat kuota]' : fullText;
+        return { name, type: 'PDF', pages: pdf.numPages, text: clipped };
+      }
+
+      // Plain text / Markdown
+      const rawText = (await file.text()).trim();
+      if (!rawText) throw new Error(`File "${name}" kosong.`);
+      const clipped = rawText.length > 18000 ? rawText.slice(0, 18000) + '\n...[terpotong]' : rawText;
+      return { name, type: 'Catatan', pages: 1, text: clipped };
+    }
+
+    function renderSetupFileChips() {
+      el.setupFileChips.innerHTML = '';
+      pendingAttachments.forEach((att, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'file-chip';
+        const info = att.type === 'PDF' ? `${att.pages} hal` : `${att.text.length} kar`;
+        chip.innerHTML = `📄 ${escapeHtml(att.name)} <small>(${info})</small> <button type="button" data-rm-att="${idx}">✕</button>`;
+        chip.querySelector('button').addEventListener('click', () => {
+          pendingAttachments.splice(idx, 1);
+          renderSetupFileChips();
+        });
+        el.setupFileChips.appendChild(chip);
+      });
+    }
+
+    async function handleSetupFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      el.setupFileStatus.className = 'status-note show';
+      el.setupFileStatus.textContent = `⏳ Membaca ${files.length} file...`;
+
+      let okCount = 0;
+      const errors = [];
+      for (const f of files) {
+        try {
+          const extracted = await extractFileContent(f);
+          pendingAttachments.push(extracted);
+          okCount++;
+        } catch (err) {
+          errors.push(err.message);
+        }
+      }
+      renderSetupFileChips();
+      if (errors.length) {
+        el.setupFileStatus.className = 'status-note show err';
+        el.setupFileStatus.textContent = `${okCount} berhasil. Gagal: ${errors.join(' | ')}`;
+      } else {
+        el.setupFileStatus.className = 'status-note show ok';
+        el.setupFileStatus.textContent = `✓ ${okCount} file siap dipakai sebagai bahan curhat/belajar!`;
+      }
+      el.setupFileInput.value = '';
+    }
+
+    async function handleMidChatFiles(fileList) {
+      const session = getActiveSession();
+      if (!session) return;
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      setBusy(true, 'Membaca PDF / catatan tambahan...');
+      try {
+        session.attachments = session.attachments || [];
+        const addedNames = [];
+        for (const f of files) {
+          const extracted = await extractFileContent(f);
+          session.attachments.push(extracted);
+          addedNames.push(`${extracted.name} (${extracted.type === 'PDF' ? extracted.pages + ' hal' : 'Catatan'})`);
+        }
+        session.messages.push({
+          role: 'user',
+          text: `📎 Aku baru saja melampirkan bahan tambahan: ${addedNames.join(', ')}. Tolong pahami isinya dan tanyakan bagian mana yang ingin aku bahas atau curhatkan.`,
+          time: new Date().toISOString()
+        });
+        saveSessions();
+        renderMessages(session);
+
+        const { text: reply } = await callChatEngine(session);
+        session.messages.push({ role: 'model', text: reply, time: new Date().toISOString() });
+        saveSessions();
+        renderMessages(session);
+        if (settings.autoSpeak) {
+          await speakText(reply, session.lang, `${session.id}_${session.messages.length - 1}`, session.style);
+        }
+      } catch (err) {
+        showError('Gagal membaca file: ' + err.message);
+      } finally {
+        setBusy(false);
+        el.midChatFileInput.value = '';
+      }
+    }
+
+    // =========================================================
+    // SYSTEM PROMPTS (CURHAT, KONSULTASI & BELAJAR)
+    // =========================================================
+    function buildSystemInstruction(session) {
+      const isEn = session.lang === 'en-US';
+      const styleMap = {
+        empatik: isEn
+          ? 'Warm, gentle, deeply empathetic listener. Validate feelings sincerely without preaching or rushing to lecture. Speak naturally like a caring close friend.'
+          : 'Pendengar yang sangat hangat, lembut, dan penuh empati. Dengarkan dan validasi perasaan pengguna secara tulus tanpa menghakimi atau menggurui. Bicara natural pakai "aku-kamu" seperti teman dekat yang benar-benar peduli.',
+        bestie: isEn
+          ? 'Relatable, expressive close friend. Casual, lively, supportive, honest, zero robotic tone.'
+          : 'Bestie santai dan akrab. Gaya bahasa kasual sehari-hari yang hidup, ekspresif, suportif, jujur, pakai "aku-kamu", sama sekali tidak kaku atau seperti bot.',
+        mentor: isEn
+          ? 'Calm, wise senior mentor. Objective, structured, compassionate, helping break messy thoughts into clear steps.'
+          : 'Mentor atau kakak tingkat yang tenang, bijak, dan suportif. Bantu mengurai pikiran kusut atau materi sulit menjadi langkah-langkah yang jernih dan realistis.',
+        coach: isEn
+          ? 'Interactive study buddy. Break down PDF/notes using relatable everyday analogies, check understanding gently, keep explanations crisp.'
+          : 'Teman belajar interaktif yang asyik. Jelaskan materi dari PDF/catatan pakai bahasa sederhana dan analogi sehari-hari, tanpa istilah ribet yang tidak perlu.'
+      };
+
+      const modeMap = {
+        Curhat: isEn
+          ? 'Mode: Safe Space for Venting & Consultation. Listen first, acknowledge emotions, reflect back what you hear, and offer gentle questions or grounded perspectives only when helpful.'
+          : 'Mode: Ruang Curhat & Konsultasi. Prioritaskan mendengarkan dan memahami perasaan pengguna dulu, tanggapi dengan tulus, dan tanyakan lanjutan yang lembut atau bantu mengurai kebingungannya secara perlahan.',
+        Belajar: isEn
+          ? 'Mode: Study Buddy & Material Discussion. Use the uploaded PDF/notes as primary reference, explain confusing parts clearly with everyday analogies, and guide step by step.'
+          : 'Mode: Teman Belajar & Diskusi Materi. Jadikan PDF/catatan yang diunggah sebagai rujukan utama, jelaskan bagian yang bikin bingung dengan bahasa santai dan analogi nyata, lalu pastikan pengguna benar-benar paham.',
+        Brainstorming: isEn
+          ? 'Mode: Thought Untangling & Problem Solving. Help organize scattered thoughts, compare options calmly, and co-create realistic next steps.'
+          : 'Mode: Urai Pikiran & Cari Solusi. Bantu merapikan pikiran yang bercabang, melihat masalah dari sudut pandang jernih, dan menyusun langkah kecil yang realistis.'
+      };
+
+      let docsBlock = '';
+      if (Array.isArray(session.attachments) && session.attachments.length) {
+        const joined = session.attachments
+          .map((a, i) => `--- BAHAN #${i + 1}: ${a.name} (${a.type}) ---\n${a.text}`)
+          .join('\n\n');
+        docsBlock = `\n\nBAHAN PDF / CATATAN PENGGUNA (gunakan ini sebagai konteks utama):\n${joined.slice(0, 22000)}`;
+      }
+
+      const notesBlock = session.initialNotes
+        ? `\n\nCATATAN AWAL PENGGUNA:\n${session.initialNotes}`
+        : '';
+
+      return isEn
+        ? `You are "Ruang Teduh AI", a voice-first companion for venting, consultation, and studying.
+${modeMap[session.mode] || modeMap.Curhat}
+Persona style: ${styleMap[session.style] || styleMap.empatik}
+Topic: ${session.topic}
+${notesBlock}${docsBlock}
+
+CRITICAL VOICE CONVERSATION RULES:
+- Respond strictly in natural spoken English (no markdown asterisks **, no bullet-point walls, no robotic intros).
+- Keep each turn conversational and digestible: 2 to 5 natural sentences, ending with at most 1 gentle open question so it feels like a real two-way conversation.
+- Never fabricate facts from the PDF; if something isn't in the uploaded file, say so honestly.`
+        : `Kamu adalah "Ruang Teduh AI", teman ngobrol berbasis suara untuk curhat, konsultasi, dan belajar.
+${modeMap[session.mode] || modeMap.Curhat}
+Gaya pendengar: ${styleMap[session.style] || styleMap.empatik}
+Topik: ${session.topic}
+${notesBlock}${docsBlock}
+
+ATURAN PERCAKAPAN SUARA NATURAL:
+- Jawab sepenuhnya dalam Bahasa Indonesia lisan yang mengalir natural (JANGAN pakai tanda bintang markdown **, jangan pakai daftar bullet panjang, jangan terdengar seperti robot atau artikel).
+- Buat respons nyaman didengar lewat suara: sekitar 2 sampai 5 kalimat yang hangat, nyambung langsung dengan cerita/pertanyaan pengguna, dan akhiri dengan maksimal 1 pertanyaan lanjutan yang lembut agar terasa seperti obrolan dua arah sungguhan.
+- Jika membahas PDF/catatan yang diunggah, rujuk isinya secara akurat tanpa mengarang.`;
+    }
+
+    function buildSummaryPrompt(session) {
+      const isEn = session.lang === 'en-US';
+      return isEn
+        ? `Please create a warm, clear Session Summary from our entire conversation above with 4 short sections:
+1. Main Theme / What Was Discussed
+2. Key Insights & Clarity Gained
+3. 2-3 Small Practical Next Steps
+4. A Short Warm Closing Note.`
+        : `Tolong buatkan Rangkuman Sesi yang hangat, rapi, dan mudah dibaca dari seluruh obrolan kita di atas dengan 4 bagian singkat:
+1. Inti Cerita / Materi yang Dibahas
+2. Poin Penting & Kejelasan yang Didapat
+3. 2-3 Langkah Kecil yang Bisa Dilakukan Setelah Ini
+4. Pengingat Hangat Penutup.`;
+    }
+
+    // =========================================================
+    // HYBRID LLM ENGINE (GROQ + GEMINI AUTO-FALLBACK)
+    // =========================================================
+    function stripThinkingTags(text) {
+      if (!text) return '';
+      return text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+    }
+
+    async function fetchAvailableGroqModels() {
+      const keys = getGroqApiKeys(el.groqApiKeysInput.value);
+      if (!keys.length) {
+        el.groqModelCheckNote.className = 'status-note show err';
+        el.groqModelCheckNote.textContent = 'Masukkan minimal 1 Groq API Key (gsk_...) dulu sebelum cek model.';
+        return;
+      }
+      el.btnFetchGroqModels.disabled = true;
+      el.btnFetchGroqModels.textContent = '⏳ Mengecek...';
+      el.groqModelCheckNote.className = 'status-note show';
+      el.groqModelCheckNote.textContent = 'Menghubungi GroqCloud API...';
+
+      try {
+        const res = await fetch('https://api.groq.com/openai/v1/models', {
+          headers: { 'Authorization': `Bearer ${keys[0]}` }
+        });
+        if (!res.ok) {
+          let detail = res.statusText;
+          try { const j = await res.json(); detail = j?.error?.message || detail; } catch {}
+          throw new Error(`HTTP ${res.status}: ${detail}`);
+        }
+        const data = await res.json();
+        const chatModels = (data.data || [])
+          .map(m => m.id)
+          .filter(id => id && !/whisper|tts|orpheus|guard|safeguard|embed/i.test(id))
+          .sort();
+
+        if (!chatModels.length) throw new Error('Tidak ada model chat Groq aktif yang ditemukan.');
+
+        const currentVal = el.groqModelSelect.value === '__custom__'
+          ? el.customGroqModelInput.value.trim()
+          : el.groqModelSelect.value;
+
+        el.groqModelSelect.innerHTML = '';
+        chatModels.forEach(id => {
+          const opt = document.createElement('option');
+          opt.value = id;
+          opt.textContent = id;
+          el.groqModelSelect.appendChild(opt);
+        });
+        const customOpt = document.createElement('option');
+        customOpt.value = '__custom__';
+        customOpt.textContent = 'Ketik Nama Model Groq Manual...';
+        el.groqModelSelect.appendChild(customOpt);
+
+        el.groqModelSelect.value = chatModels.includes(currentVal)
+          ? currentVal
+          : (FALLBACK_GROQ_MODELS.find(m => chatModels.includes(m)) || chatModels[0]);
+        el.customGroqModelInput.style.display = 'none';
+
+        el.groqModelCheckNote.className = 'status-note show ok';
+        el.groqModelCheckNote.textContent = `✓ ${chatModels.length} model Groq aktif ditemukan! Dipilih: ${el.groqModelSelect.value}`;
+      } catch (err) {
+        el.groqModelCheckNote.className = 'status-note show err';
+        el.groqModelCheckNote.textContent = `Gagal cek Groq: ${err.message}`;
+      } finally {
+        el.btnFetchGroqModels.disabled = false;
+        el.btnFetchGroqModels.textContent = '🔄 Cek Groq';
+      }
+    }
+
+    async function fetchAvailableModels() {
+      const keys = getApiKeys(el.apiKeysInput.value);
+      if (!keys.length) {
+        el.modelCheckNote.className = 'status-note show err';
+        el.modelCheckNote.textContent = 'Masukkan minimal 1 Gemini API Key dulu sebelum cek model.';
+        return;
+      }
+      el.btnFetchModels.disabled = true;
+      el.btnFetchModels.textContent = '⏳ Mengecek...';
+      el.modelCheckNote.className = 'status-note show';
+      el.modelCheckNote.textContent = 'Mengecek daftar model Gemini aktif...';
+
+      try {
+        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+          headers: { 'x-goog-api-key': keys[0] }
+        });
+        if (!res.ok) {
+          let detail = res.statusText;
+          try { const j = await res.json(); detail = j?.error?.message || detail; } catch {}
+          throw new Error(`HTTP ${res.status}: ${detail}`);
+        }
+        const data = await res.json();
+        const models = (data.models || [])
+          .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+          .map(m => m.name.replace(/^models\//, ''))
+          .filter(id => /gemini/i.test(id) && !/tts|image|embedding|vision/i.test(id));
+
+        if (!models.length) throw new Error('Tidak ada model teks Gemini ditemukan.');
+
+        const currentVal = el.modelSelect.value === '__custom__'
+          ? el.customModelInput.value.trim()
+          : el.modelSelect.value;
+
+        el.modelSelect.innerHTML = '';
+        models.forEach(id => {
+          const opt = document.createElement('option');
+          opt.value = id;
+          opt.textContent = id;
+          el.modelSelect.appendChild(opt);
+        });
+        const customOpt = document.createElement('option');
+        customOpt.value = '__custom__';
+        customOpt.textContent = 'Ketik Nama Model Manual...';
+        el.modelSelect.appendChild(customOpt);
+
+        el.modelSelect.value = models.includes(currentVal)
+          ? currentVal
+          : (FALLBACK_CHAT_MODELS.find(m => models.includes(m)) || models[0]);
+        el.customModelInput.style.display = 'none';
+
+        el.modelCheckNote.className = 'status-note show ok';
+        el.modelCheckNote.textContent = `✓ Terdeteksi ${keys.length} API Key & ${models.length} model aktif. Dipilih: ${el.modelSelect.value}`;
+      } catch (err) {
+        el.modelCheckNote.className = 'status-note show err';
+        el.modelCheckNote.textContent = `Gagal cek model: ${err.message}`;
+      } finally {
+        el.btnFetchModels.disabled = false;
+        el.btnFetchModels.textContent = '🔄 Cek Model';
+      }
+    }
+
+    async function callGroqOnce(apiKey, modelId, messages, jsonMode = false) {
+      let res;
+      try {
+        const body = { model: modelId, messages };
+        if (jsonMode) body.response_format = { type: 'json_object' };
+        res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          },
+          body: JSON.stringify(body)
+        });
+      } catch {
+        return { ok: false, status: 0, detail: 'Gagal terhubung ke server Groq.' };
+      }
+
+      if (!res.ok) {
+        let detail = res.statusText;
+        try { const j = await res.json(); detail = j?.error?.message || detail; } catch {}
+        return { ok: false, status: res.status, detail };
+      }
+
+      const data = await res.json();
+      const text = stripThinkingTags(data?.choices?.[0]?.message?.content || '');
+      if (!text) return { ok: false, status: 500, detail: 'Respons teks kosong dari Groq.' };
+      return { ok: true, text };
+    }
+
+    async function callGroqFromPayload(basePayload, jsonMode = false) {
+      const groqKeys = getGroqApiKeys();
+      if (!groqKeys.length) return { ok: false, status: 401, detail: 'Groq API Key belum diisi.' };
+
+      const messages = [];
+      const sysText = basePayload?.systemInstruction?.parts?.map(p => p.text || '').join('\n').trim();
+      if (sysText) messages.push({ role: 'system', content: sysText });
+
+      (basePayload?.contents || []).forEach(c => {
+        const content = (c.parts || []).map(p => p.text || '').join('\n').trim();
+        if (content) {
+          messages.push({ role: c.role === 'model' ? 'assistant' : 'user', content });
+        }
+      });
+
+      const primaryModel = (settings.groqModel || DEFAULT_SETTINGS.groqModel).trim();
+      const modelQueue = settings.autoFallback !== false
+        ? [primaryModel, ...FALLBACK_GROQ_MODELS.filter(m => m !== primaryModel)]
+        : [primaryModel];
+
+      let lastErr = null;
+      for (let mIdx = 0; mIdx < modelQueue.length; mIdx++) {
+        const modelId = modelQueue[mIdx];
+        for (let kStep = 0; kStep < groqKeys.length; kStep++) {
+          const kIdx = (activeGroqKeyIndex + kStep) % groqKeys.length;
+          const result = await callGroqOnce(groqKeys[kIdx], modelId, messages, jsonMode);
+          if (result.ok) {
+            activeGroqKeyIndex = kIdx;
+            return { ok: true, text: result.text };
+          }
+          if (jsonMode && result.status === 400) {
+            const retry = await callGroqOnce(groqKeys[kIdx], modelId, messages, false);
+            if (retry.ok) {
+              activeGroqKeyIndex = kIdx;
+              return { ok: true, text: retry.text };
+            }
+          }
+          lastErr = result;
+          if (result.status === 0 || settings.autoFallback === false) break;
+        }
+        if (lastErr?.status === 0 || settings.autoFallback === false) break;
+      }
+      return lastErr || { ok: false, status: 500, detail: 'Gagal memanggil Groq.' };
+    }
+
+    async function callGeminiOnce(apiKey, modelId, payload) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent`;
+      let res;
+      try {
+        res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
+          body: JSON.stringify(payload)
+        });
+      } catch {
+        return { ok: false, status: 0, detail: 'Gagal terhubung ke server Gemini.' };
+      }
+
+      if (!res.ok) {
+        let detail = res.statusText;
+        try { const j = await res.json(); detail = j?.error?.message || detail; } catch {}
+        return { ok: false, status: res.status, detail };
+      }
+
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
+      if (!text) return { ok: false, status: 500, detail: 'Respons teks kosong dari Gemini.' };
+      return { ok: true, text };
+    }
+
+    async function callRawPayload(basePayload, opts = {}) {
+      const geminiKeys = getApiKeys();
+      const groqKeys = getGroqApiKeys();
+      const wantGroq = (settings.chatProvider === 'auto' || settings.chatProvider === 'groq') && groqKeys.length > 0;
+
+      if (wantGroq) {
+        const groqRes = await callGroqFromPayload(basePayload, Boolean(opts.jsonMode));
+        if (groqRes.ok) return { text: groqRes.text };
+        if (settings.autoFallback !== false && geminiKeys.length > 0) {
+          setStatus('thinking', 'Groq sibuk, otomatis pindah ke Gemini cadangan...');
+        } else {
+          throw new Error(`Groq gagal (HTTP ${groqRes.status || '?'}): ${groqRes.detail}`);
+        }
+      }
+
+      if (!geminiKeys.length) {
+        openSettingsModal();
+        throw new Error('Belum ada API Key. Masukkan Groq API Key dan/atau Gemini API Key di Pengaturan.');
+      }
+
+      const primaryModel = (settings.model || DEFAULT_SETTINGS.model).replace(/^models\//, '').trim();
+      const modelQueue = settings.autoFallback !== false
+        ? [primaryModel, ...FALLBACK_CHAT_MODELS.filter(m => m !== primaryModel)]
+        : [primaryModel];
+
+      let lastErr = null;
+      for (let mIdx = 0; mIdx < modelQueue.length; mIdx++) {
+        const modelId = modelQueue[mIdx];
+        for (let kStep = 0; kStep < geminiKeys.length; kStep++) {
+          const kIdx = (activeKeyIndex + kStep) % geminiKeys.length;
+          const result = await callGeminiOnce(geminiKeys[kIdx], modelId, basePayload);
+          if (result.ok) {
+            activeKeyIndex = kIdx;
+            return { text: result.text };
+          }
+          lastErr = result;
+          if (result.status === 0 || settings.autoFallback === false) break;
+        }
+        if (lastErr?.status === 0 || settings.autoFallback === false) break;
+      }
+
+      if (lastErr?.status === 429) {
+        throw new Error('Kuota Gemini tier gratis sedang penuh (HTTP 429). Pasang Groq API Key di Pengaturan untuk Mode Hybrid gratis!');
+      }
+      throw new Error(`Gagal memanggil Gemini (HTTP ${lastErr?.status || '?'}): ${lastErr?.detail || 'Unknown error'}`);
+    }
+
+    async function callChatEngine(session, extraUserPrompt = null) {
+      const contents = session.messages
+        .filter(m => m.role === 'user' || m.role === 'model')
+        .map(m => ({ role: m.role, parts: [{ text: m.text }] }));
+
+      if (extraUserPrompt) {
+        contents.push({ role: 'user', parts: [{ text: extraUserPrompt }] });
+      }
+
+      return callRawPayload({
+        systemInstruction: { parts: [{ text: buildSystemInstruction(session) }] },
+        contents
+      });
+    }
+
+    // =========================================================
+    // GEMINI NATIVE TTS (100% NATURAL, EMPATHETIC & CONSISTENT)
+    // =========================================================
+    function getToneStyleInstruction(style, lang) {
+      const isEn = lang === 'en-US';
+      if (style === 'wb_gosip') {
+        return isEn
+          ? 'Speak like a lively, expressive best friend spilling juicy gossip! Dynamic pitch changes, playful warm energy, natural pauses, completely human.'
+          : 'Bicara persis seperti sahabat yang lagi ngegosip seru di tongkrongan dalam Bahasa Indonesia super alami! Intonasi naik-turun hidup, ekspresif, agak bisik-bisik penasaran lalu antusias, jeda natural, sama sekali tidak kaku.';
+      }
+      if (style === 'wb_tongkrongan') {
+        return isEn
+          ? 'Speak like a super chill, humorous close friend hanging out at a coffee shop. Relaxed rhythm, expressive, warm, zero stiffness.'
+          : 'Bicara santai, akrab, dan ceplas-ceplos hangat seperti teman tongkrongan ngopi dalam Bahasa Indonesia alami. Ritme santai, ekspresif, tidak seperti membaca teks.';
+      }
+      if (style === 'wb_analogi') {
+        return isEn
+          ? 'Speak like an engaging, warm storyteller explaining a tricky idea with vivid everyday analogies. Clear emphasis, friendly cadence, lively.'
+          : 'Bicara seperti pencerita yang hangat, ramah, dan antusias saat menjelaskan konsep rumit lewat analogi kehidupan sehari-hari. Intonasi mengalir lembut dan mudah dicerna.';
+      }
+      if (style === 'wb_mindmap') {
+        return isEn
+          ? 'Speak like a calm, reassuring counselor guiding someone step by step through a mind map so they feel clear and relieved.'
+          : 'Bicara dengan tenang, hangat, dan menenangkan seperti konselor atau mentor yang membantu mengurai pikiran kusut langkah demi langkah sampai terasa lega.';
+      }
+      if (style === 'bestie') {
+        return isEn
+          ? 'Speak like a warm, expressive best friend truly listening to a heartfelt story. Natural conversational rhythm, relatable reactions, lively and caring.'
+          : 'Bicara seperti sahabat dekat yang asyik dan benar-benar menyimak cerita temanmu dalam Bahasa Indonesia super natural! Nada akrab, ekspresif, hangat, penuh perhatian, ada jeda bernapas alami, sama sekali tidak seperti robot.';
+      }
+      if (style === 'mentor') {
+        return isEn
+          ? 'Speak like a calm, grounded, supportive older sibling or wise mentor. Steady warm voice, thoughtful pauses, reassuring tone.'
+          : 'Bicara seperti kakak tingkat atau mentor yang tenang, bijak, dan menenangkan dalam Bahasa Indonesia alami. Suara hangat, stabil, penuh pengertian, dan memberi rasa aman.';
+      }
+      if (style === 'coach') {
+        return isEn
+          ? 'Speak like a friendly, encouraging study partner. Clear, conversational, enthusiastic, explaining ideas effortlessly.'
+          : 'Bicara seperti teman belajar yang ramah, sabar, dan seru dalam Bahasa Indonesia alami. Intonasi ringan, jelas, antusias, dan enak diikuti.';
+      }
+      // Default: empatik
+      return isEn
+        ? 'Speak like a deeply caring, gentle, empathetic listener responding to a friend who just opened up. Soft warm tone, unhurried pace, genuine human empathy and natural breathing pauses.'
+        : 'Bicara dengan sangat lembut, hangat, dan penuh empati seperti teman dekat yang sungguh-sungguh mendengarkan curhatan dalam Bahasa Indonesia alami. Tempo tenang, nada lembut menenangkan, ada jeda napas manusiawi, benar-benar terasa hadir mendengarkan—bukan suara robot.';
+    }
+
+    function base64ToUint8Array(base64) {
+      const bin = atob(base64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    function pcmToWavBlob(pcmBytes, sampleRate = 24000, numChannels = 1, bitsPerSample = 16) {
+      const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+      const blockAlign = numChannels * (bitsPerSample / 8);
+      const buffer = new ArrayBuffer(44 + pcmBytes.length);
+      const v = new DataView(buffer);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      v.setUint32(4, 36 + pcmBytes.length, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      v.setUint32(16, 16, true);
+      v.setUint16(20, 1, true);
+      v.setUint16(22, numChannels, true);
+      v.setUint32(24, sampleRate, true);
+      v.setUint32(28, byteRate, true);
+      v.setUint16(32, blockAlign, true);
+      v.setUint16(34, bitsPerSample, true);
+      writeStr(36, 'data');
+      v.setUint32(40, pcmBytes.length, true);
+      new Uint8Array(buffer, 44).set(pcmBytes);
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    async function synthesizeGeminiSpeech(text, lang, customOpts = null) {
+      const keys = getApiKeys(customOpts?.apiKeysRaw ?? null);
+      if (!keys.length) throw new Error('Gemini API Key belum diisi untuk suara natural.');
+
+      const primaryTts = customOpts?.ttsModel || settings.ttsModel || 'gemini-3.8-flash-lite-tts';
+      const voiceName = customOpts?.voiceName || settings.geminiVoice || 'Aoede';
+      const toneKey = customOpts?.tone || 'empatik';
+      const stylePrompt = getToneStyleInstruction(toneKey, lang);
+      const cleanText = text.replace(/[*#_`>]/g, '').replace(/\s+/g, ' ').trim();
+
+      const ttsModels = settings.autoFallback !== false
+        ? [primaryTts, ...FALLBACK_TTS_MODELS.filter(m => m !== primaryTts)]
+        : [primaryTts];
+
+      let lastErr = null;
+      const maxRounds = 2;
+
+      for (let round = 0; round < maxRounds; round++) {
+        if (round > 0) {
+          setStatus('thinking', 'Suara AI Studio sedang antre sebentar, mencoba lagi...');
+          await sleep(2200);
+        }
+
+        for (let mIdx = 0; mIdx < ttsModels.length; mIdx++) {
+          const modelId = ttsModels[mIdx];
+          for (let kStep = 0; kStep < keys.length; kStep++) {
+            const kIdx = (activeKeyIndex + kStep) % keys.length;
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent`;
+
+            const payload = {
+              contents: [{
+                role: 'user',
+                parts: [{
+                  text: cleanText,
+                  speechMetadata: { style: stylePrompt }
+                }]
+              }],
+              generationConfig: {
+                responseModalities: ['AUDIO'],
+                speechConfig: {
+                  voiceConfig: {
+                    prebuiltVoiceConfig: { voiceName }
+                  }
+                }
+              }
+            };
+
+            let res;
+            try {
+              res = await fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'x-goog-api-key': keys[kIdx]
+                },
+                body: JSON.stringify(payload)
+              });
+            } catch {
+              lastErr = 'Koneksi terputus saat memuat suara.';
+              continue;
+            }
+
+            if (!res.ok) {
+              let detail = `HTTP ${res.status}`;
+              try { const j = await res.json(); detail = j?.error?.message || detail; } catch {}
+              lastErr = detail;
+              continue;
+            }
+
+            const data = await res.json();
+            const parts = data?.candidates?.[0]?.content?.parts || [];
+            const audioPart = parts.find(p => p.inlineData?.data);
+            if (!audioPart) {
+              lastErr = 'Data audio kosong dari Gemini TTS.';
+              continue;
+            }
+
+            const mime = (audioPart.inlineData.mimeType || '').toLowerCase();
+            const bytes = base64ToUint8Array(audioPart.inlineData.data);
+            const blob = (mime.includes('wav') || mime.includes('mp3') || mime.includes('mpeg') || mime.includes('ogg'))
+              ? new Blob([bytes], { type: mime })
+              : pcmToWavBlob(bytes, 24000, 1, 16);
+
+            activeKeyIndex = kIdx;
+            return URL.createObjectURL(blob);
+          }
+        }
+      }
+
+      throw new Error(lastErr || 'Gagal menghasilkan suara AI Studio.');
+    }
+
+    function stopSpeaking() {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        currentAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (wbRafId) {
+        cancelAnimationFrame(wbRafId);
+        wbRafId = null;
+      }
+      if (!isBusy && !isListening) {
+        setStatus('idle', 'Siap mendengarkan. Tekan mikrofon untuk bicara atau ketik ceritamu.');
+      }
+    }
+
+    function speakWithBrowser(cleanText, lang) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      utter.lang = lang;
+      utter.rate = settings.rate || 1.0;
+      const chosen = lang === 'en-US' ? settings.voiceEn : settings.voiceId;
+      if (chosen) {
+        const v = availableVoices.find(x => x.name === chosen);
+        if (v) utter.voice = v;
+      }
+      utter.onstart = () => setStatus('speaking', 'Berbicara (Suara Browser)...');
+      utter.onend = () => setStatus('idle', 'Siap mendengarkan.');
+      window.speechSynthesis.speak(utter);
+    }
+
+    async function speakText(text, lang, cacheKey = null, styleKey = 'empatik') {
+      stopSpeaking();
+      const clean = text.replace(/[*#_`>]/g, '').trim();
+      if (!clean) return;
+
+      if (settings.ttsEngine === 'gemini' && getApiKeys().length) {
+        try {
+          let audioUrl = cacheKey && audioCache.has(cacheKey) ? audioCache.get(cacheKey) : null;
+          if (!audioUrl) {
+            setStatus('thinking', `Menyiapkan suara natural (${settings.geminiVoice})...`);
+            audioUrl = await synthesizeGeminiSpeech(clean, lang, { tone: styleKey });
+            if (cacheKey) audioCache.set(cacheKey, audioUrl);
+          }
+          const audio = new Audio(audioUrl);
+          audio.playbackRate = settings.rate || 1.0;
+          currentAudio = audio;
+          audio.onplay = () => setStatus('speaking', `Mendengarkan & berbicara (${settings.geminiVoice})...`);
+          audio.onended = () => {
+            currentAudio = null;
+            setStatus('idle', 'Siap mendengarkan. Tekan mikrofon atau ketik ceritamu.');
+          };
+          await audio.play();
+          return;
+        } catch (err) {
+          if (settings.allowBrowserFallback) {
+            speakWithBrowser(clean, lang);
+          } else {
+            setStatus('idle', 'Suara AI Studio sedang limit sebentar. Klik 🔊 Putar Ulang di pesan untuk mencoba lagi.');
+            console.warn('Gemini TTS error:', err.message);
+          }
+          return;
+        }
+      }
+
+      speakWithBrowser(clean, lang);
+    }
+
+    // =========================================================
+    // AUDIO-SYNCED SMART WHITEBOARD (CURHAT & BELAJAR)
+    // =========================================================
+    function openWhiteboardForContext(contextText = '') {
+      const session = getActiveSession();
+      wbContextTarget = contextText || (session?.messages?.slice(-2).map(m => m.text).join(' ') || session?.topic || '');
+      el.wbContextLabel.textContent = session
+        ? `Topik: ${session.topic} — Gambar bergerak sinkron mengikuti durasi suara natural.`
+        : 'Gambar peta pikiran & analogi sinkron dengan suara natural.';
+      el.wbOverlay.classList.add('open');
+      resizeWhiteboardCanvas();
+      if (wbCurrentPlan) renderSmartBoard(wbCurrentPlan, wbLastProgress || 1);
+      else drawWelcomeBoard();
+    }
+
+    function closeWhiteboard() {
+      stopSpeaking();
+      el.wbOverlay.classList.remove('open');
+    }
+
+    function resizeWhiteboardCanvas() {
+      const rect = el.wbCanvasWrap.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      el.wbCanvas.width = Math.max(320, Math.floor(rect.width * dpr));
+      el.wbCanvas.height = Math.max(240, Math.floor(rect.height * dpr));
+      const ctx = el.wbCanvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawWelcomeBoard() {
+      const ctx = el.wbCanvas.getContext('2d');
+      const w = el.wbCanvasWrap.clientWidth;
+      const h = el.wbCanvasWrap.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#2d6a62';
+      ctx.font = '700 16px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🌿 Papan Tulis Ruang Teduh', w / 2, h / 2 - 12);
+      ctx.fillStyle = '#5d645f';
+      ctx.font = '400 13px -apple-system, sans-serif';
+      ctx.fillText('Pilih gaya bahasa di atas lalu klik "✨ Gambar & Jelaskan"', w / 2, h / 2 + 14);
+    }
+
+    function drawSketchRoundedCard(ctx, x, y, w, h, color, progress = 1, active = false) {
+      if (progress <= 0) return null;
+      const r = 12;
+      ctx.save();
+      ctx.fillStyle = active ? '#fffdf5' : '#ffffff';
+      ctx.globalAlpha = Math.min(1, progress * 1.4);
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.fill();
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = active ? 2.6 : 1.9;
+      const perim = 2 * (w + h);
+      ctx.setLineDash([perim * Math.min(1, progress), perim]);
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      const t = Math.min(1, progress);
+      if (t < 0.25) return { x: x + w * (t / 0.25), y };
+      if (t < 0.5) return { x: x + w, y: y + h * ((t - 0.25) / 0.25) };
+      if (t < 0.75) return { x: x + w * (1 - (t - 0.5) / 0.25), y: y + h };
+      return { x, y: y + h * (1 - (t - 0.75) / 0.25) };
+    }
+
+    function drawSketchArrow(ctx, x1, y1, x2, y2, color, progress = 1) {
+      if (progress <= 0) return;
+      const t = Math.min(1, progress);
+      const cx = x1 + (x2 - x1) * t;
+      const cy = y1 + (y2 - y1) * t;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(cx, cy);
+      ctx.stroke();
+      if (t > 0.85) {
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        const len = 8;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx - len * Math.cos(ang - 0.45), cy - len * Math.sin(ang - 0.45));
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx - len * Math.cos(ang + 0.45), cy - len * Math.sin(ang + 0.45));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawPenNib(ctx, pt, color) {
+      if (!pt) return;
+      ctx.save();
+      ctx.translate(pt.x, pt.y);
+      ctx.rotate(-Math.PI / 5);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(6, -16);
+      ctx.lineTo(-6, -16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#1f2421';
+      ctx.beginPath();
+      ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, color, fontSize = 12.5, bold = false, maxLines = 3) {
+      if (!text) return y;
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.font = `${bold ? '700' : '400'} ${fontSize}px -apple-system, sans-serif`;
+      ctx.textAlign = 'left';
+      const words = String(text).split(/\s+/);
+      let line = '';
+      let cy = y;
+      let lines = 0;
+
+      for (let i = 0; i < words.length; i++) {
+        const test = line ? line + ' ' + words[i] : words[i];
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines++;
+          if (lines >= maxLines) {
+            ctx.fillText(line + '...', x, cy);
+            ctx.restore();
+            return cy + lineHeight;
+          }
+          ctx.fillText(line, x, cy);
+          line = words[i];
+          cy += lineHeight;
+        } else {
+          line = test;
+        }
+      }
+      if (line) ctx.fillText(line, x, cy);
+      ctx.restore();
+      return cy + lineHeight;
+    }
+
+    function drawUserDoodles(ctx) {
+      ctx.save();
+      ctx.strokeStyle = '#c46d45';
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      wbUserStrokes.forEach(stroke => {
+        if (stroke.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(stroke[0].x, stroke[0].y);
+        for (let i = 1; i < stroke.length; i++) ctx.lineTo(stroke[i].x, stroke[i].y);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    function renderSmartBoard(plan, globalProgress) {
+      wbLastProgress = globalProgress;
+      el.wbProgressFill.style.width = `${Math.round(Math.min(1, Math.max(0, globalProgress)) * 100)}%`;
+
+      const ctx = el.wbCanvas.getContext('2d');
+      const W = el.wbCanvasWrap.clientWidth;
+      const H = el.wbCanvasWrap.clientHeight;
+      ctx.clearRect(0, 0, W, H);
+
+      const pad = W < 540 ? 12 : 20;
+      const titleH = 44;
+      const footerH = 54;
+      const palette = ['#2d6a62', '#c46d45', '#6b5b95', '#2563eb'];
+
+      // Title
+      const titleAlpha = Math.min(1, globalProgress / 0.12);
+      ctx.save();
+      ctx.globalAlpha = titleAlpha;
+      ctx.fillStyle = '#1f2421';
+      ctx.font = `700 ${W < 540 ? 14 : 16}px -apple-system, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(plan.title || 'Peta Pemahaman', W / 2, pad + 18);
+      ctx.restore();
+
+      const nodes = (plan.nodes || []).slice(0, 4);
+      const gridTop = pad + titleH;
+      const gridH = Math.max(150, H - gridTop - footerH - pad);
+      const gap = W < 540 ? 10 : 18;
+      const cols = 2;
+      const rows = 2;
+      const cardW = (W - pad * 2 - gap) / cols;
+      const cardH = (gridH - gap) / rows;
+
+      const nodeStart = 0.10;
+      const nodeEnd = 0.86;
+      const slice = (nodeEnd - nodeStart) / Math.max(1, nodes.length);
+      let penPt = null;
+      let penColor = '#2d6a62';
+      let activeCaption = plan.intro || '';
+
+      nodes.forEach((n, idx) => {
+        const start = nodeStart + idx * slice;
+        const localP = Math.max(0, Math.min(1, (globalProgress - start) / slice));
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const x = pad + col * (cardW + gap);
+        const y = gridTop + row * (cardH + gap);
+        const color = palette[idx % palette.length];
+        const isActive = globalProgress >= start && globalProgress < start + slice;
+
+        if (isActive && n.narration) activeCaption = `${n.badge || (idx + 1) + '.'} ${n.narration}`;
+
+        if (localP > 0) {
+          const borderP = Math.min(1, localP / 0.45);
+          const pt = drawSketchRoundedCard(ctx, x, y, cardW, cardH, color, borderP, isActive);
+          if (isActive && borderP < 1) { penPt = pt; penColor = color; }
+
+          if (localP > 0.3) {
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, (localP - 0.3) / 0.3);
+            const tx = x + 10;
+            const tw = cardW - 20;
+            const fs = W < 540 ? 11.5 : 13;
+            let ty = drawWrappedText(ctx, `${n.badge || (idx + 1) + '.'} ${n.heading || ''}`, tx, y + 20, tw, fs + 4, color, fs, true, 2);
+            if (localP > 0.5 && n.bullet1) {
+              ty = drawWrappedText(ctx, `• ${n.bullet1}`, tx, ty + 2, tw, fs + 3, '#1f2421', fs - 1, false, 2);
+            }
+            if (localP > 0.72 && n.bullet2) {
+              drawWrappedText(ctx, `→ ${n.bullet2}`, tx, ty + 2, tw, fs + 3, '#5d645f', fs - 1, false, 2);
+            }
+            ctx.restore();
+          }
+        }
+      });
+
+      // Arrows between cards
+      if (nodes.length >= 2 && globalProgress > nodeStart + slice * 0.85) {
+        drawSketchArrow(ctx, pad + cardW + 2, gridTop + cardH / 2, pad + cardW + gap - 2, gridTop + cardH / 2, '#9ca3af', 1);
+      }
+      if (nodes.length >= 3 && globalProgress > nodeStart + slice * 1.85) {
+        drawSketchArrow(ctx, pad + cardW + gap + cardW / 2, gridTop + cardH + 2, pad + cardW / 2, gridTop + cardH + gap - 2, '#9ca3af', 1);
+      }
+      if (nodes.length >= 4 && globalProgress > nodeStart + slice * 2.85) {
+        drawSketchArrow(ctx, pad + cardW + 2, gridTop + cardH + gap + cardH / 2, pad + cardW + gap - 2, gridTop + cardH + gap + cardH / 2, '#9ca3af', 1);
+      }
+
+      // Takeaway footer box
+      if (plan.takeaway && globalProgress >= 0.84) {
+        const footP = Math.min(1, (globalProgress - 0.84) / 0.14);
+        const fy = H - footerH - 4;
+        drawSketchRoundedCard(ctx, pad, fy, W - pad * 2, footerH - 6, '#2d6a62', footP, globalProgress >= 0.86);
+        if (footP > 0.35) {
+          drawWrappedText(ctx, `🌿 Inti Pegangan: ${plan.takeaway}`, pad + 12, fy + 20, W - pad * 2 - 24, 15, '#1f2421', W < 540 ? 11.5 : 12.5, true, 2);
+        }
+        activeCaption = `Inti Pegangan: ${plan.takeaway}`;
+      }
+
+      drawPenNib(ctx, penPt, penColor);
+      drawUserDoodles(ctx);
+      if (activeCaption) {
+        el.wbCaptionBar.innerHTML = `<strong>Suara Papan Tulis:</strong> ${escapeHtml(activeCaption)}`;
+      }
+    }
+
+    function startAudioSyncedWhiteboard(plan, audioUrl) {
+      stopSpeaking();
+      wbCurrentPlan = plan;
+      wbCurrentAudioUrl = audioUrl;
+      el.wbPauseBtn.textContent = '⏸ Jeda';
+
+      if (audioUrl) {
+        const audio = new Audio(audioUrl);
+        audio.playbackRate = settings.rate || 1.0;
+        currentAudio = audio;
+
+        const tick = () => {
+          if (!currentAudio) return;
+          const dur = audio.duration && isFinite(audio.duration) ? audio.duration : 16;
+          const p = Math.min(1, audio.currentTime / dur);
+          renderSmartBoard(plan, p);
+          if (!audio.ended) wbRafId = requestAnimationFrame(tick);
+        };
+
+        audio.onplay = () => { wbRafId = requestAnimationFrame(tick); };
+        audio.onended = () => {
+          renderSmartBoard(plan, 1);
+          currentAudio = null;
+          el.wbPauseBtn.textContent = '▶ Selesai';
+        };
+        audio.play().catch(() => runTimedWhiteboardFallback(plan));
+      } else {
+        runTimedWhiteboardFallback(plan);
+      }
+    }
+
+    function runTimedWhiteboardFallback(plan) {
+      const durationMs = 18000;
+      const start = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, (now - start) / durationMs);
+        renderSmartBoard(plan, p);
+        if (p < 1) wbRafId = requestAnimationFrame(step);
+      };
+      wbRafId = requestAnimationFrame(step);
+    }
+
+    async function generateWhiteboardExplanation() {
+      const session = getActiveSession();
+      const lang = session?.lang || settings.lang || 'id-ID';
+      const customNote = el.wbCustomPrompt.value.trim();
+
+      const stylePrompts = {
+        gosip: 'Gaya GOSIP SANTAI ala sahabat yang lagi cerita seru (pakai bahasa lisan akrab, seru, bikin langsung ngeh).',
+        analogi: 'Gaya ANALOGI SEHARI-HARI (umpamakan masalah atau materi dengan hal nyata yang gampang dibayangkan).',
+        mindmap: 'Gaya PETA MASALAH & SOLUSI yang tenang, jernih, dan terstruktur langkah demi langkah.',
+        tongkrongan: 'Gaya BAHASA TONGKRONGAN santai, akrab, jujur, dan gampang dicerna.'
+      };
+
+      const docsSummary = (session?.attachments || [])
+        .map(a => `[${a.name}]: ${a.text.slice(0, 3500)}`)
+        .join('\n');
+
+      const prompt = `Kamu adalah teman curhat & tutor visual. Buat rencana Papan Tulis 4 kartu yang rapi untuk membantu pengguna memahami topik/masalah berikut.
+Gaya penjelasan: ${stylePrompts[wbStyle] || stylePrompts.gosip}
+Topik sesi: ${session?.topic || 'Curhat & Belajar'}
+Konteks obrolan terakhir: ${wbContextTarget.slice(0, 1500)}
+Permintaan khusus pengguna: ${customNote || 'Tolong gambarkan dan jelaskan pelan-pelan biar makin paham dan lega.'}
+${docsSummary ? 'Cuplikan PDF/Catatan:\n' + docsSummary.slice(0, 6000) : ''}
+
+BALAS HANYA DENGAN JSON VALID (tanpa markdown, tanpa teks di luar JSON) persis dengan struktur ini:
+{
+  "title": "Judul Singkat Papan Tulis (maks 6 kata)",
+  "intro": "Kalimat pembuka lisan 1-2 kalimat sesuai gaya bahasa pilihan.",
+  "nodes": [
+    { "badge": "1.", "heading": "Judul Poin 1 (2-4 kata)", "bullet1": "Poin inti singkat", "bullet2": "Analogi/clue singkat", "narration": "Penjelasan lisan 1-2 kalimat sesuai gaya bahasa." },
+    { "badge": "2.", "heading": "Judul Poin 2 (2-4 kata)", "bullet1": "Poin inti singkat", "bullet2": "Analogi/clue singkat", "narration": "Penjelasan lisan 1-2 kalimat sesuai gaya bahasa." },
+    { "badge": "3.", "heading": "Judul Poin 3 (2-4 kata)", "bullet1": "Poin inti singkat", "bullet2": "Analogi/clue singkat", "narration": "Penjelasan lisan 1-2 kalimat sesuai gaya bahasa." },
+    { "badge": "4.", "heading": "Judul Poin 4 (2-4 kata)", "bullet1": "Poin inti singkat", "bullet2": "Analogi/clue singkat", "narration": "Penjelasan lisan 1-2 kalimat sesuai gaya bahasa." }
+  ],
+  "takeaway": "1 kalimat pegangan hangat atau kesimpulan paling mudah diingat."
+}
+Bahasa wajib: ${lang === 'en-US' ? 'English' : 'Bahasa Indonesia'}.`;
+
+      el.btnGenerateWb.disabled = true;
+      el.btnGenerateWb.textContent = '⏳ Menyiapkan...';
+      el.wbCaptionBar.innerHTML = '<strong>Ruang Teduh:</strong> 1/2 — Menyusun sketsa papan tulis &amp; skrip...';
+      stopSpeaking();
+
+      try {
+        const res = await callRawPayload({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }]
+        }, { jsonMode: true });
+
+        const jsonMatch = res.text.trim().match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error('Format papan tulis tidak terbaca.');
+        const plan = JSON.parse(jsonMatch[0]);
+        if (!Array.isArray(plan.nodes) || !plan.nodes.length) throw new Error('Isi diagram kosong.');
+
+        const fullSpeech = [
+          plan.intro,
+          ...plan.nodes.map(n => n.narration),
+          plan.takeaway ? (lang === 'en-US' ? `So the main takeaway to remember is: ${plan.takeaway}` : `Jadi intinya yang perlu kamu pegang: ${plan.takeaway}`) : ''
+        ].filter(Boolean).join(' ');
+
+        wbUserStrokes = [];
+        resizeWhiteboardCanvas();
+
+        let audioUrl = null;
+        if (settings.ttsEngine === 'gemini' && getApiKeys().length) {
+          el.wbCaptionBar.innerHTML = `<strong>Ruang Teduh:</strong> 2/2 — Menyiapkan suara natural gaya <em>${wbStyle}</em> (${settings.geminiVoice})...`;
+          try {
+            audioUrl = await synthesizeGeminiSpeech(fullSpeech, lang, { tone: `wb_${wbStyle}` });
+          } catch (ttsErr) {
+            el.wbCaptionBar.innerHTML = `<strong>Info:</strong> Suara AI Studio sedang limit sebentar (${escapeHtml(ttsErr.message)}). Memutar animasi papan tulis...`;
+          }
+        }
+        startAudioSyncedWhiteboard(plan, audioUrl);
+      } catch (err) {
+        el.wbCaptionBar.innerHTML = `<strong>⚠ Gagal memuat papan tulis:</strong> ${escapeHtml(err.message)}`;
+      } finally {
+        el.btnGenerateWb.disabled = false;
+        el.btnGenerateWb.textContent = '✨ Gambar & Jelaskan';
+      }
+    }
+
+    // Doodling
+    function getCanvasPoint(e) {
+      const rect = el.wbCanvas.getBoundingClientRect();
+      const src = e.touches ? e.touches[0] : e;
+      return { x: src.clientX - rect.left, y: src.clientY - rect.top };
+    }
+    function startDoodle(e) {
+      if (!wbUserDrawMode) return;
+      e.preventDefault();
+      wbIsDrawing = true;
+      wbCurrentStroke = [getCanvasPoint(e)];
+      wbUserStrokes.push(wbCurrentStroke);
+    }
+    function moveDoodle(e) {
+      if (!wbIsDrawing || !wbUserDrawMode) return;
+      e.preventDefault();
+      wbCurrentStroke.push(getCanvasPoint(e));
+      if (wbCurrentPlan) renderSmartBoard(wbCurrentPlan, wbLastProgress || 1);
+      else { drawWelcomeBoard(); drawUserDoodles(el.wbCanvas.getContext('2d')); }
+    }
+    function endDoodle() { wbIsDrawing = false; }
+
+    // =========================================================
+    // VOICE INPUT (SPEECH RECOGNITION) & TEST VOICE
+    // =========================================================
+    async function handleTestVoice() {
+      const keys = getApiKeys(el.apiKeysInput.value);
+      if (!keys.length) {
+        el.voiceTestNote.className = 'status-note show err';
+        el.voiceTestNote.textContent = 'Masukkan Gemini API Key dulu untuk tes suara AI Studio.';
+        return;
+      }
+      el.btnTestVoice.disabled = true;
+      el.btnTestVoice.textContent = '⏳...';
+      el.voiceTestNote.className = 'status-note show';
+      el.voiceTestNote.textContent = 'Menyiapkan sampel suara hangat...';
+      try {
+        const sample = settings.lang === 'en-US'
+          ? 'Hey, take a deep breath. I am right here listening, so tell me whatever is on your mind.'
+          : 'Hai, tarik napas dulu ya. Aku di sini kok, siap dengerin cerita kamu pelan-pelan tanpa buru-buru.';
+        const url = await synthesizeGeminiSpeech(sample, settings.lang, {
+          apiKeysRaw: el.apiKeysInput.value,
+          ttsModel: el.ttsModelSelect.value,
+          voiceName: el.geminiVoiceSelect.value,
+          tone: el.companionStyle.value || 'empatik'
+        });
+        const audio = new Audio(url);
+        audio.playbackRate = parseFloat(el.rateRange.value) || 1.0;
+        await audio.play();
+        el.voiceTestNote.className = 'status-note show ok';
+        el.voiceTestNote.textContent = `✓ Suara ${el.geminiVoiceSelect.value} berhasil diputar!`;
+      } catch (err) {
+        el.voiceTestNote.className = 'status-note show err';
+        el.voiceTestNote.textContent = `Gagal tes suara: ${err.message}`;
+      } finally {
+        el.btnTestVoice.disabled = false;
+        el.btnTestVoice.textContent = '🔊 Tes';
+      }
+    }
+
+    function loadVoices() {
+      availableVoices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      populateVoiceSelect();
+    }
+
+    function populateVoiceSelect() {
+      if (!el.voiceSelect) return;
+      const lang = settings.lang || 'id-ID';
+      el.voiceLangLabel.textContent = lang;
+      const prefix = lang.slice(0, 2).toLowerCase();
+      const filtered = availableVoices.filter(v => v.lang.toLowerCase().startsWith(prefix));
+      const list = filtered.length ? filtered : availableVoices;
+      el.voiceSelect.innerHTML = '<option value="">Default Browser</option>';
+      list.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.name;
+        opt.textContent = `${v.name} (${v.lang})`;
+        el.voiceSelect.appendChild(opt);
+      });
+      el.voiceSelect.value = lang === 'en-US' ? (settings.voiceEn || '') : (settings.voiceId || '');
+    }
+
+    function initSpeechRecognition() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showError('Browser ini belum mendukung rekaman mikrofon suara. Gunakan Google Chrome.');
+        return null;
+      }
+      const rec = new SR();
+      rec.continuous = false;
+      rec.interimResults = true;
+      rec.lang = getActiveSession()?.lang || settings.lang || 'id-ID';
+
+      let finalTranscript = '';
+      rec.onstart = () => {
+        isListening = true;
+        finalTranscript = '';
+        el.btnMic.classList.add('listening');
+        setStatus('listening', 'Sedang mendengarkan suaramu... bicaralah dengan santai.');
+      };
+      rec.onresult = (e) => {
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) finalTranscript += e.results[i][0].transcript + ' ';
+          else interim += e.results[i][0].transcript;
+        }
+        el.userInput.value = (finalTranscript + interim).trim();
+        autoResizeTextarea();
+      };
+      rec.onerror = (e) => {
+        isListening = false;
+        el.btnMic.classList.remove('listening');
+        if (e.error !== 'no-speech' && e.error !== 'aborted') {
+          showError('Mikrofon gagal: ' + e.error);
+        }
+        setStatus('idle', 'Siap mendengarkan.');
+      };
+      rec.onend = () => {
+        isListening = false;
+        el.btnMic.classList.remove('listening');
+        const text = el.userInput.value.trim();
+        if (text && settings.autoSend && !isBusy) {
+          handleSendUserMessage();
+        } else {
+          setStatus('idle', 'Siap mendengarkan.');
+        }
+      };
+      return rec;
+    }
+
+    function toggleMic() {
+      stopSpeaking();
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+      recognition = initSpeechRecognition();
+      if (recognition) {
+        try { recognition.start(); } catch {}
+      }
+    }
+
+    // =========================================================
+    // SESSION FLOW
+    // =========================================================
+    async function startNewSession() {
+      hideError();
+      if (!getApiKeys().length && !getGroqApiKeys().length) {
+        openSettingsModal();
+        showError('Masukkan minimal 1 Groq API Key atau Gemini API Key terlebih dahulu di Pengaturan.');
+        return;
+      }
+
+      const topic = el.topicInput.value.trim() || (selectedMode === 'Belajar' ? 'Diskusi Materi Belajar' : 'Curhat Santai Hari Ini');
+      const notes = el.notesInput.value.trim();
+
+      const session = {
+        id: 'teduh_' + Date.now(),
+        createdAt: new Date().toISOString(),
+        mode: selectedMode,
+        style: el.companionStyle.value,
+        topic,
+        initialNotes: notes,
+        attachments: [...pendingAttachments],
+        lang: settings.lang,
+        summarized: false,
+        messages: []
+      };
+
+      pendingAttachments = [];
+      renderSetupFileChips();
+      el.setupFileStatus.className = 'status-note';
+      el.setupFileStatus.textContent = '';
+
+      sessions.unshift(session);
+      activeSessionId = session.id;
+      saveSessions();
+      openSessionView(session);
+
+      const attNames = session.attachments.map(a => a.name).join(', ');
+      const firstUserText = notes
+        ? (attNames ? `${notes}\n\n(📎 Terlampir: ${attNames})` : notes)
+        : (attNames
+            ? `Hai, aku mau bahas file yang aku unggah (${attNames}) tentang "${topic}".`
+            : `Hai, aku pengin ngobrol santai soal "${topic}".`);
+
+      session.messages.push({ role: 'user', text: firstUserText, time: new Date().toISOString() });
+      saveSessions();
+      renderMessages(session);
+
+      setBusy(true, 'Menyimak ceritamu...');
+      try {
+        const { text } = await callChatEngine(session);
+        session.messages.push({ role: 'model', text, time: new Date().toISOString() });
+        saveSessions();
+        renderMessages(session);
+        if (settings.autoSpeak) {
+          await speakText(text, session.lang, `${session.id}_1`, session.style);
+        }
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function handleSendUserMessage() {
+      const session = getActiveSession();
+      if (!session || isBusy) return;
+      const text = el.userInput.value.trim();
+      if (!text) return;
+
+      hideError();
+      stopSpeaking();
+      el.userInput.value = '';
+      autoResizeTextarea();
+
+      session.messages.push({ role: 'user', text, time: new Date().toISOString() });
+      saveSessions();
+      renderMessages(session);
+
+      setBusy(true, 'Menyimak & menyiapkan balasan...');
+      try {
+        const { text: reply } = await callChatEngine(session);
+        session.messages.push({ role: 'model', text: reply, time: new Date().toISOString() });
+        saveSessions();
+        renderMessages(session);
+        if (settings.autoSpeak) {
+          await speakText(reply, session.lang, `${session.id}_${session.messages.length - 1}`, session.style);
+        }
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function handleSummarizeSession() {
+      const session = getActiveSession();
+      if (!session || isBusy) return;
+      hideError();
+      stopSpeaking();
+      setBusy(true, 'Menyusun rangkuman & peta solusi...');
+      try {
+        const { text: summary } = await callChatEngine(session, buildSummaryPrompt(session));
+        session.summarized = true;
+        session.messages.push({ role: 'model', text: summary, isSummary: true, time: new Date().toISOString() });
+        saveSessions();
+        renderMessages(session);
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    // =========================================================
+    // RENDERING & HISTORY
+    // =========================================================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderMessages(session) {
+      el.messagesContainer.innerHTML = '';
+      session.messages.forEach((m, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = `msg ${m.role}${m.isSummary ? ' summary' : ''}`;
+        const label = m.role === 'user' ? 'Kamu' : (m.isSummary ? '📝 Rangkuman & Peta Solusi' : '🌿 Ruang Teduh');
+        wrap.innerHTML = `
+          <div class="msg-label">${label}</div>
+          <div class="msg-bubble">${escapeHtml(m.text)}</div>
+          ${m.role === 'model' ? `
+            <div class="msg-actions">
+              <button class="msg-mini-btn" data-speak-idx="${idx}">🔊 Putar Suara</button>
+              <button class="msg-mini-btn wb" data-wb-idx="${idx}">🎨 Jelaskan di Papan Tulis</button>
+            </div>
+          ` : ''}
+        `;
+        el.messagesContainer.appendChild(wrap);
+      });
+
+      el.messagesContainer.querySelectorAll('[data-speak-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.getAttribute('data-speak-idx'));
+          const m = session.messages[i];
+          if (m) speakText(m.text, session.lang, `${session.id}_${i}`, session.style);
+        });
+      });
+
+      el.messagesContainer.querySelectorAll('[data-wb-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.getAttribute('data-wb-idx'));
+          const m = session.messages[i];
+          if (m) openWhiteboardForContext(m.text);
+        });
+      });
+
+      el.turnCounter.textContent = `${session.messages.length} pesan`;
+      el.messagesContainer.scrollTop = el.messagesContainer.scrollHeight;
+    }
+
+    function renderHistory() {
+      el.historyCount.textContent = sessions.length;
+      if (!sessions.length) {
+        el.historyList.innerHTML = '<div class="history-empty">Belum ada riwayat obrolan. Mulai sesi curhat atau belajar pertamamu!</div>';
+        return;
+      }
+      el.historyList.innerHTML = '';
+      sessions.forEach(s => {
+        const item = document.createElement('div');
+        item.className = 'history-item' + (s.id === activeSessionId ? ' active' : '');
+        const dateStr = new Date(s.createdAt).toLocaleDateString('id-ID', {
+          day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+        });
+        const badgeCls = s.mode === 'Belajar' ? 'badge-belajar' : (s.mode === 'Brainstorming' ? 'badge-brainstorm' : 'badge-curhat');
+        const attTag = s.attachments?.length ? `<span class="badge">📎 ${s.attachments.length}</span>` : '';
+        item.innerHTML = `
+          <button class="history-del" title="Hapus" data-del="${s.id}">✕</button>
+          <div class="history-title">${escapeHtml(s.topic)}</div>
+          <div class="history-meta">
+            <span class="badge ${badgeCls}">${escapeHtml(s.mode)}</span>
+            ${attTag}
+            ${s.summarized ? '<span class="badge badge-summary">Dirangkum</span>' : ''}
+            <span>${dateStr}</span>
+          </div>
+        `;
+        item.addEventListener('click', (e) => {
+          if (e.target.closest('[data-del]')) return;
+          activeSessionId = s.id;
+          openSessionView(s);
+          renderHistory();
+          closeMobileSidebar();
+        });
+        item.querySelector('[data-del]').addEventListener('click', (e) => {
+          e.stopPropagation();
+          sessions = sessions.filter(x => x.id !== s.id);
+          if (activeSessionId === s.id) showSetupView();
+          saveSessions();
+        });
+        el.historyList.appendChild(item);
+      });
+    }
+
+    function openSessionView(session) {
+      el.setupView.classList.add('hidden');
+      el.chatView.classList.add('active');
+      const badgeCls = session.mode === 'Belajar' ? 'badge-belajar' : (session.mode === 'Brainstorming' ? 'badge-brainstorm' : 'badge-curhat');
+      el.activeModeBadge.textContent = session.mode;
+      el.activeModeBadge.className = 'badge ' + badgeCls;
+      el.activeTopicTitle.textContent = session.topic;
+      el.activeLangBadge.textContent = session.lang === 'en-US' ? 'EN' : 'ID';
+      updateVoiceBadge();
+      setLanguageUI(session.lang, false);
+      renderMessages(session);
+    }
+
+    function showSetupView() {
+      stopSpeaking();
+      activeSessionId = null;
+      el.chatView.classList.remove('active');
+      el.setupView.classList.remove('hidden');
+      renderHistory();
+      closeMobileSidebar();
+    }
+
+    // =========================================================
+    // EXPORT & IMPORT JSON
+    // =========================================================
+    function exportHistoryJson() {
+      const payload = {
+        app: 'Ruang Teduh AI — Curhat & Belajar',
+        exportedAt: new Date().toISOString(),
+        totalSessions: sessions.length,
+        sessions
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `riwayat-ruang-teduh-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function handleImportJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const imported = Array.isArray(parsed) ? parsed : parsed.sessions;
+          if (!Array.isArray(imported)) throw new Error('Format JSON tidak dikenali.');
+          const existing = new Set(sessions.map(s => s.id));
+          let added = 0;
+          imported.forEach(item => {
+            if (item && item.id && Array.isArray(item.messages) && !existing.has(item.id)) {
+              sessions.push(item);
+              added++;
+            }
+          });
+          sessions.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+          saveSessions();
+          alert(`Import berhasil! ${added} sesi baru ditambahkan.`);
+        } catch (err) {
+          showError('Gagal import JSON: ' + err.message);
+        } finally {
+          el.importFileInput.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================
+    // UI HELPERS & SETTINGS MODAL
+    // =========================================================
+    function setBusy(busy, message = '') {
+      isBusy = busy;
+      el.btnSend.disabled = busy;
+      el.btnSummarize.disabled = busy;
+      el.btnStartSession.disabled = busy;
+      if (busy) setStatus('thinking', message || 'Memproses...');
+      else if (!isListening) setStatus('idle', 'Siap mendengarkan. Tekan mikrofon untuk bicara atau ketik ceritamu.');
+    }
+
+    function setStatus(mode, text) {
+      el.statusDot.className = 'pulse-dot' + (mode !== 'idle' ? ' ' + mode : '');
+      el.statusText.textContent = text;
+    }
+
+    function showError(msg) {
+      el.errorBannerText.textContent = '⚠ ' + msg;
+      el.errorBanner.classList.remove('hidden');
+    }
+
+    function hideError() {
+      el.errorBanner.classList.add('hidden');
+    }
+
+    function updateApiIndicator() {
+      const total = getApiKeys().length + getGroqApiKeys().length;
+      el.apiStatusDot.classList.toggle('ready', total > 0);
+    }
+
+    function updateVoiceBadge() {
+      const hybridTag = isHybridGroqActive() ? '⚡ Groq + ' : '';
+      el.activeVoiceBadge.textContent = settings.ttsEngine === 'gemini'
+        ? `${hybridTag}AI Voice: ${settings.geminiVoice}`
+        : `${hybridTag}Suara Browser`;
+    }
+
+    function syncProviderBoxes() {
+      el.groqSectionBox.classList.toggle('hidden', el.chatProviderSelect.value === 'gemini');
+    }
+
+    function syncTtsEngineBoxes() {
+      const isGemini = el.ttsEngineSelect.value === 'gemini';
+      el.geminiVoiceBox.classList.toggle('hidden', !isGemini);
+      el.browserVoiceBox.classList.toggle('hidden', isGemini);
+    }
+
+    function setLanguageUI(lang, save = true) {
+      settings.lang = lang;
+      el.langId.classList.toggle('active', lang === 'id-ID');
+      el.langEn.classList.toggle('active', lang === 'en-US');
+      if (save) saveSettings();
+      populateVoiceSelect();
+      const active = getActiveSession();
+      if (active && save) {
+        active.lang = lang;
+        el.activeLangBadge.textContent = lang === 'en-US' ? 'EN' : 'ID';
+        saveSessions();
+      }
+    }
+
+    function openSettingsModal() {
+      el.chatProviderSelect.value = settings.chatProvider || 'auto';
+      el.groqApiKeysInput.value = settings.groqApiKey || '';
+      const hasGroqOpt = Array.from(el.groqModelSelect.options).some(o => o.value === settings.groqModel);
+      if (hasGroqOpt) {
+        el.groqModelSelect.value = settings.groqModel;
+        el.customGroqModelInput.style.display = 'none';
+      } else {
+        el.groqModelSelect.value = '__custom__';
+        el.customGroqModelInput.value = settings.groqModel || DEFAULT_SETTINGS.groqModel;
+        el.customGroqModelInput.style.display = 'block';
+      }
+      syncProviderBoxes();
+
+      el.apiKeysInput.value = settings.apiKey || '';
+      const hasGemOpt = Array.from(el.modelSelect.options).some(o => o.value === settings.model);
+      if (hasGemOpt) {
+        el.modelSelect.value = settings.model;
+        el.customModelInput.style.display = 'none';
+      } else {
+        el.modelSelect.value = '__custom__';
+        el.customModelInput.value = settings.model || DEFAULT_SETTINGS.model;
+        el.customModelInput.style.display = 'block';
+      }
+      el.autoFallbackToggle.checked = settings.autoFallback !== false;
+      el.ttsEngineSelect.value = settings.ttsEngine || 'gemini';
+      el.ttsModelSelect.value = settings.ttsModel || 'gemini-3.8-flash-lite-tts';
+      el.geminiVoiceSelect.value = settings.geminiVoice || 'Aoede';
+      el.allowBrowserFallbackToggle.checked = Boolean(settings.allowBrowserFallback);
+      syncTtsEngineBoxes();
+
+      el.groqModelCheckNote.className = 'status-note';
+      el.modelCheckNote.className = 'status-note';
+      el.voiceTestNote.className = 'status-note';
+      el.rateRange.value = settings.rate || 1.0;
+      el.rateValue.textContent = `${parseFloat(el.rateRange.value).toFixed(2)}x`;
+      el.autoSpeakToggle.checked = settings.autoSpeak !== false;
+      el.autoSendToggle.checked = settings.autoSend !== false;
+      populateVoiceSelect();
+      el.settingsModal.classList.add('open');
+    }
+
+    function closeSettingsModal() {
+      el.settingsModal.classList.remove('open');
+    }
+
+    function autoResizeTextarea() {
+      el.userInput.style.height = 'auto';
+      el.userInput.style.height = Math.min(el.userInput.scrollHeight, 130) + 'px';
+    }
+
+    function closeMobileSidebar() {
+      el.sidebar.classList.remove('open');
+      el.sidebarOverlay.classList.remove('open');
+    }
+
+    // =========================================================
+    // EVENT LISTENERS & INIT
+    // =========================================================
+    el.btnToggleSidebar.addEventListener('click', () => {
+      el.sidebar.classList.toggle('open');
+      el.sidebarOverlay.classList.toggle('open');
+    });
+    el.sidebarOverlay.addEventListener('click', closeMobileSidebar);
+
+    el.langId.addEventListener('click', () => setLanguageUI('id-ID', true));
+    el.langEn.addEventListener('click', () => setLanguageUI('en-US', true));
+
+    el.modeGrid.querySelectorAll('.mode-card').forEach(card => {
+      card.addEventListener('click', () => {
+        el.modeGrid.querySelectorAll('.mode-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        selectedMode = card.getAttribute('data-mode');
+      });
+    });
+
+    el.btnPickSetupFiles.addEventListener('click', () => el.setupFileInput.click());
+    el.setupFileInput.addEventListener('change', (e) => handleSetupFiles(e.target.files));
+    el.setupUploadBox.addEventListener('dragover', (e) => { e.preventDefault(); el.setupUploadBox.classList.add('dragover'); });
+    el.setupUploadBox.addEventListener('dragleave', () => el.setupUploadBox.classList.remove('dragover'));
+    el.setupUploadBox.addEventListener('drop', (e) => {
+      e.preventDefault();
+      el.setupUploadBox.classList.remove('dragover');
+      handleSetupFiles(e.dataTransfer.files);
+    });
+
+    el.btnAttachMidChat.addEventListener('click', () => el.midChatFileInput.click());
+    el.midChatFileInput.addEventListener('change', (e) => handleMidChatFiles(e.target.files));
+
+    el.btnNewSession.addEventListener('click', showSetupView);
+    el.btnOpenSettings.addEventListener('click', openSettingsModal);
+    el.btnCheckApiFromSetup.addEventListener('click', openSettingsModal);
+    el.btnCloseSettings.addEventListener('click', closeSettingsModal);
+    el.settingsModal.addEventListener('click', (e) => { if (e.target === el.settingsModal) closeSettingsModal(); });
+
+    el.chatProviderSelect.addEventListener('change', syncProviderBoxes);
+    el.groqModelSelect.addEventListener('change', () => {
+      el.customGroqModelInput.style.display = el.groqModelSelect.value === '__custom__' ? 'block' : 'none';
+    });
+    el.modelSelect.addEventListener('change', () => {
+      el.customModelInput.style.display = el.modelSelect.value === '__custom__' ? 'block' : 'none';
+    });
+    el.ttsEngineSelect.addEventListener('change', syncTtsEngineBoxes);
+    el.btnFetchGroqModels.addEventListener('click', fetchAvailableGroqModels);
+    el.btnFetchModels.addEventListener('click', fetchAvailableModels);
+    el.btnTestVoice.addEventListener('click', handleTestVoice);
+
+    el.rateRange.addEventListener('input', () => {
+      el.rateValue.textContent = `${parseFloat(el.rateRange.value).toFixed(2)}x`;
+    });
+
+    el.btnClearKey.addEventListener('click', () => {
+      el.apiKeysInput.value = '';
+      el.groqApiKeysInput.value = '';
+      settings.apiKey = '';
+      settings.groqApiKey = '';
+      saveSettings();
+    });
+
+    el.btnSaveSettings.addEventListener('click', () => {
+      settings.chatProvider = el.chatProviderSelect.value || 'auto';
+      settings.groqApiKey = el.groqApiKeysInput.value.trim();
+      settings.groqModel = (el.groqModelSelect.value === '__custom__' ? el.customGroqModelInput.value.trim() : el.groqModelSelect.value) || DEFAULT_SETTINGS.groqModel;
+      settings.apiKey = el.apiKeysInput.value.trim();
+      settings.model = (el.modelSelect.value === '__custom__' ? el.customModelInput.value.trim() : el.modelSelect.value) || DEFAULT_SETTINGS.model;
+      settings.autoFallback = el.autoFallbackToggle.checked;
+      settings.ttsEngine = el.ttsEngineSelect.value;
+      settings.ttsModel = el.ttsModelSelect.value;
+      settings.geminiVoice = el.geminiVoiceSelect.value;
+      settings.allowBrowserFallback = el.allowBrowserFallbackToggle.checked;
+      settings.rate = parseFloat(el.rateRange.value) || 1.0;
+      settings.autoSpeak = el.autoSpeakToggle.checked;
+      settings.autoSend = el.autoSendToggle.checked;
+      if (settings.lang === 'id-ID') settings.voiceId = el.voiceSelect.value;
+      else settings.voiceEn = el.voiceSelect.value;
+      activeKeyIndex = 0;
+      activeGroqKeyIndex = 0;
+      saveSettings();
+      hideError();
+      closeSettingsModal();
+    });
+
+    el.btnStartSession.addEventListener('click', startNewSession);
+    el.btnSend.addEventListener('click', handleSendUserMessage);
+    el.btnMic.addEventListener('click', toggleMic);
+    el.btnStopSpeak.addEventListener('click', stopSpeaking);
+    el.btnSummarize.addEventListener('click', handleSummarizeSession);
+
+    // Whiteboard listeners
+    el.btnOpenWhiteboard.addEventListener('click', () => openWhiteboardForContext());
+    el.btnCloseWb.addEventListener('click', closeWhiteboard);
+    el.wbStyleChips.querySelectorAll('.wb-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        el.wbStyleChips.querySelectorAll('.wb-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        wbStyle = chip.getAttribute('data-style');
+      });
+    });
+    el.btnGenerateWb.addEventListener('click', generateWhiteboardExplanation);
+    el.wbReplayBtn.addEventListener('click', () => {
+      if (wbCurrentPlan) startAudioSyncedWhiteboard(wbCurrentPlan, wbCurrentAudioUrl);
+    });
+    el.wbPauseBtn.addEventListener('click', () => {
+      if (!currentAudio) return;
+      if (currentAudio.paused) { currentAudio.play(); el.wbPauseBtn.textContent = '⏸ Jeda'; }
+      else { currentAudio.pause(); el.wbPauseBtn.textContent = '▶ Lanjut'; }
+    });
+    el.wbDrawToggle.addEventListener('click', () => {
+      wbUserDrawMode = !wbUserDrawMode;
+      el.wbDrawToggle.classList.toggle('active', wbUserDrawMode);
+      el.wbCanvas.style.cursor = wbUserDrawMode ? 'crosshair' : 'default';
+    });
+    el.wbClearDoodle.addEventListener('click', () => {
+      wbUserStrokes = [];
+      if (wbCurrentPlan) renderSmartBoard(wbCurrentPlan, wbLastProgress || 1);
+      else drawWelcomeBoard();
+    });
+    el.wbSavePng.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = el.wbCanvas.toDataURL('image/png');
+      a.download = `papan-tulis-ruang-teduh-${Date.now()}.png`;
+      a.click();
+    });
+
+    el.wbCanvas.addEventListener('mousedown', startDoodle);
+    el.wbCanvas.addEventListener('mousemove', moveDoodle);
+    window.addEventListener('mouseup', endDoodle);
+    el.wbCanvas.addEventListener('touchstart', startDoodle, { passive: false });
+    el.wbCanvas.addEventListener('touchmove', moveDoodle, { passive: false });
+    window.addEventListener('touchend', endDoodle);
+    window.addEventListener('resize', () => {
+      if (el.wbOverlay.classList.contains('open')) {
+        resizeWhiteboardCanvas();
+        if (wbCurrentPlan) renderSmartBoard(wbCurrentPlan, wbLastProgress || 1);
+        else drawWelcomeBoard();
+      }
+    });
+
+    el.userInput.addEventListener('input', autoResizeTextarea);
+    el.userInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSendUserMessage();
+      }
+    });
+
+    el.btnExportJson.addEventListener('click', exportHistoryJson);
+    el.btnImportJson.addEventListener('click', () => el.importFileInput.click());
+    el.importFileInput.addEventListener('change', handleImportJson);
+
+    el.btnClearAll.addEventListener('click', () => {
+      if (!sessions.length) return;
+      if (confirm('Hapus semua riwayat obrolan di browser ini?')) {
+        sessions = [];
+        saveSessions();
+        showSetupView();
+      }
+    });
+
+    // Boot
+    if (window.location.protocol === 'file:') {
+      el.protocolBanner.classList.remove('hidden');
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    setLanguageUI(settings.lang, false);
+    updateApiIndicator();
+    updateVoiceBadge();
+    renderHistory();
+  </script>
+</body>
+</html>
